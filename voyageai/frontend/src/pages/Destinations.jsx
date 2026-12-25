@@ -7,6 +7,8 @@ import Pagination from "../components/Pagination";
 import useDocumentTitle from "../hooks/useDocumentTitle";
 import useDebounce from "../hooks/useDebounce";
 import * as destinationService from "../services/destinationService";
+import AmbientTravelDecor from "../components/AmbientTravelDecor";
+
 
 const QUICK_DESTINATIONS = [
   { label: "All Destinations", query: "" },
