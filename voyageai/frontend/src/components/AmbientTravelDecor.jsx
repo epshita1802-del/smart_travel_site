@@ -30,15 +30,12 @@ const AmbientTravelDecor = () => {
           src={BG_IMAGES[index]}
           alt=""
           initial={{ opacity: 0, scale: 1.03 }}
-          animate={{ opacity: 0.35, scale: 1 }}
+          animate={{ opacity: 0.65, scale: 1 }}
           exit={{ opacity: 0 }}
           transition={{ duration: 1.8, ease: "easeInOut" }}
           className="absolute inset-0 w-full h-full object-cover object-center select-none"
         />
       </AnimatePresence>
-
-      {/* Soft translucent veil so foreground text & cards remain crisp and easy to read */}
-      <div className="absolute inset-0 bg-[#FAF7F2]/35" />
     </div>
   );
 };
