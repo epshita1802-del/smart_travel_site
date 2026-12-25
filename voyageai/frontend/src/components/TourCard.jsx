@@ -6,7 +6,7 @@ import { useAuth } from "../context/AuthContext";
 import { useState } from "react";
 import toast from "react-hot-toast";
 import * as userService from "../services/userService";
-import { getTravelImage } from "../utils/getTravelImage";
+import { getTravelImage, DEFAULT_TRAVEL_IMAGE } from "../utils/getTravelImage";
 
 const TourCard = ({ tour, favorited = false, onFavoriteChange = () => {} }) => {
   const { isAuthenticated } = useAuth();
@@ -36,6 +36,9 @@ const TourCard = ({ tour, favorited = false, onFavoriteChange = () => {} }) => {
   const hasDiscount = tour.discountPrice > 0 && tour.discountPrice < tour.price;
   const searchLabel = `${tour.title || ""} ${tour.destination?.name || ""}`;
   const imgSrc = getTravelImage(tour.coverImage, searchLabel);
+  const locationLabel = tour.destination?.name
+    ? `${tour.destination.name}, ${tour.destination.country || "India"}`
+    : "India";
 
   return (
     <motion.div
@@ -49,7 +52,7 @@ const TourCard = ({ tour, favorited = false, onFavoriteChange = () => {} }) => {
           alt={tour.title}
           onError={(e) => {
             e.currentTarget.onerror = null;
-            e.currentTarget.src = "https://unsplash.com";
+            e.currentTarget.src = DEFAULT_TRAVEL_IMAGE;
           }}
           className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
           loading="lazy"
@@ -71,7 +74,7 @@ const TourCard = ({ tour, favorited = false, onFavoriteChange = () => {} }) => {
 
         <div className="absolute bottom-3 left-3 flex items-center gap-1 text-white text-xs font-semibold">
           <FiMapPin size={13} />
-          {tour.destination?.name}, {tour.destination?.country}
+          {locationLabel}
         </div>
       </Link>
 
