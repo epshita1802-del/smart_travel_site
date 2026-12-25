@@ -10,10 +10,7 @@ const Footer = () => {
   }, [pathname]);
 
   return (
-    <footer
-      style={{ backgroundColor: "#14181F" }}
-      className="relative z-10 bg-ink text-white mt-10"
-    >
+    <footer className="relative z-10 bg-ink text-white mt-10">
       <div className="container-app py-6 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
         <div>
           <div className="flex items-center gap-2 mb-2">
