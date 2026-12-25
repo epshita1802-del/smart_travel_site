@@ -6,6 +6,7 @@ import { useAuth } from "../context/AuthContext";
 import { useState } from "react";
 import toast from "react-hot-toast";
 import * as userService from "../services/userService";
+import { getTravelImage } from "../utils/getTravelImage";
 
 const TourCard = ({ tour, favorited = false, onFavoriteChange = () => {} }) => {
   const { isAuthenticated } = useAuth();
@@ -33,6 +34,8 @@ const TourCard = ({ tour, favorited = false, onFavoriteChange = () => {} }) => {
 
   const price = tour.discountPrice > 0 ? tour.discountPrice : tour.price;
   const hasDiscount = tour.discountPrice > 0 && tour.discountPrice < tour.price;
+  const searchLabel = `${tour.title || ""} ${tour.destination?.name || ""}`;
+  const imgSrc = getTravelImage(tour.coverImage, searchLabel);
 
   return (
     <motion.div
@@ -42,8 +45,12 @@ const TourCard = ({ tour, favorited = false, onFavoriteChange = () => {} }) => {
     >
       <Link to={`/packages/${tour.slug}`} className="relative block overflow-hidden aspect-[4/3]">
         <img
-          src={tour.coverImage || "https://images.unsplash.com/photo-1502920917128-1aa500764cbd?w=600"}
+          src={imgSrc}
           alt={tour.title}
+          onError={(e) => {
+            e.currentTarget.onerror = null;
+            e.currentTarget.src = "https://unsplash.com";
+          }}
           className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
           loading="lazy"
         />
