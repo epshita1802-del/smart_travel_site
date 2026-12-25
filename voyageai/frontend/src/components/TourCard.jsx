@@ -36,8 +36,14 @@ const TourCard = ({ tour, favorited = false, onFavoriteChange = () => {} }) => {
   const hasDiscount = tour.discountPrice > 0 && tour.discountPrice < tour.price;
   const searchLabel = `${tour.title || ""} ${tour.destination?.name || ""}`;
   const imgSrc = getTravelImage(tour.coverImage, searchLabel);
-  const locationLabel = tour.destination?.name
-    ? `${tour.destination.name}, ${tour.destination.country || "India"}`
+
+  const rawName = (tour.destination?.name || "").trim();
+  const rawCountry = (tour.destination?.country || "").trim();
+  const cityFromTitle = (tour.title || "").split(" ")[0];
+  const locationLabel = rawName
+    ? `${rawName}, ${rawCountry || "India"}`
+    : cityFromTitle
+    ? `${cityFromTitle}, India`
     : "India";
 
   return (
