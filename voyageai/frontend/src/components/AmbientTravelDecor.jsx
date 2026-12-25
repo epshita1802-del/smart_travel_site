@@ -2,11 +2,11 @@ import { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 
 const BG_IMAGES = [
-  "/bg/bg1.png",
-  "/bg/bg2.png",
-  "/bg/bg3.png",
-  "/bg/bg4.png",
-  "/bg/bg5.png",
+  "/bg1.png",
+  "/bg2.png",
+  "/bg3.png",
+  "/bg4.png",
+  "/bg5.png",
 ];
 
 const AmbientTravelDecor = () => {
