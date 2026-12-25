@@ -50,6 +50,11 @@ const Packages = () => {
     setPage(1);
   };
 
+  const handlePageChange = (newPage) => {
+    setPage(newPage);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+
   return (
     <div className="container-app py-16">
       <div className="text-center max-w-2xl mx-auto mb-10">
@@ -88,8 +93,8 @@ const Packages = () => {
         </button>
       </div>
 
-      <div className="grid lg:grid-cols-[280px_1fr] gap-8">
-        <div className="hidden lg:block">
+      <div className="grid lg:grid-cols-[280px_1fr] gap-8 items-start">
+        <div className="hidden lg:block lg:sticky lg:top-24">
           <FilterSidebar
             filters={filters}
             onChange={(f) => {
@@ -134,7 +139,7 @@ const Packages = () => {
                   <TourCard key={t._id} tour={t} />
                 ))}
               </div>
-              <Pagination page={result.page} pages={result.pages} onPageChange={setPage} />
+              <Pagination page={result.page} pages={result.pages} onPageChange={handlePageChange} />
             </>
           )}
         </div>
