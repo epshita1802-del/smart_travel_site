@@ -9,7 +9,6 @@ import useDebounce from "../hooks/useDebounce";
 import * as destinationService from "../services/destinationService";
 import AmbientTravelDecor from "../components/AmbientTravelDecor";
 
-
 const QUICK_DESTINATIONS = [
   { label: "All Destinations", query: "" },
   { label: "Manali", query: "Manali" },
@@ -58,8 +57,10 @@ const Destinations = () => {
   };
 
   return (
-    <div className="container-app py-8">
-      <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-6">
+    <div className="container-app py-8 relative">
+      <AmbientTravelDecor />
+
+      <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-6 relative z-10">
         <div>
           <span className="section-eyebrow">Explore Incredible India</span>
           <h1 className="text-3xl sm:text-4xl font-display font-bold mt-1.5">Curated Destinations</h1>
@@ -75,7 +76,7 @@ const Destinations = () => {
         )}
       </div>
 
-      <div className="card p-3.5 mb-5">
+      <div className="card p-3.5 mb-5 relative z-10">
         <div className="flex flex-wrap gap-3 items-center justify-between">
           <div className="flex items-center gap-2.5 flex-1 min-w-[220px] px-2">
             <FiSearch className="text-ink/40 shrink-0" />
@@ -138,39 +139,41 @@ const Destinations = () => {
         </div>
       </div>
 
-      {loading ? (
-        <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
-          {Array.from({ length: 8 }).map((_, idx) => (
-            <div key={idx} className="aspect-[3/4] rounded-2xl bg-ink/5 animate-pulse" />
-          ))}
-        </div>
-      ) : result.data.length === 0 ? (
-        <EmptyState
-          title="No destinations found"
-          message="Try clearing your search or picking one of the popular destination tags above."
-          action={
-            <button
-              onClick={() => {
-                setSearch("");
-                setSort("");
-                setPage(1);
-              }}
-              className="btn-outline"
-            >
-              Show all destinations
-            </button>
-          }
-        />
-      ) : (
-        <>
+      <div className="relative z-10">
+        {loading ? (
           <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
-            {result.data.map((d) => (
-              <DestinationCard key={d._id} destination={d} />
+            {Array.from({ length: 8 }).map((_, idx) => (
+              <div key={idx} className="aspect-[3/4] rounded-2xl bg-ink/5 animate-pulse" />
             ))}
           </div>
-          <Pagination page={result.page} pages={result.pages} onPageChange={handlePageChange} />
-        </>
-      )}
+        ) : result.data.length === 0 ? (
+          <EmptyState
+            title="No destinations found"
+            message="Try clearing your search or picking one of the popular destination tags above."
+            action={
+              <button
+                onClick={() => {
+                  setSearch("");
+                  setSort("");
+                  setPage(1);
+                }}
+                className="btn-outline"
+              >
+                Show all destinations
+              </button>
+            }
+          />
+        ) : (
+          <>
+            <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
+              {result.data.map((d) => (
+                <DestinationCard key={d._id} destination={d} />
+              ))}
+            </div>
+            <Pagination page={result.page} pages={result.pages} onPageChange={handlePageChange} />
+          </>
+        )}
+      </div>
     </div>
   );
 };
