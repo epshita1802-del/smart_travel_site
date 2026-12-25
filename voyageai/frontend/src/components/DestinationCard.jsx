@@ -2,15 +2,22 @@ import { Link } from "react-router-dom";
 import { motion } from "framer-motion";
 import { FiArrowUpRight } from "react-icons/fi";
 import RatingStars from "./RatingStars";
+import { getTravelImage } from "../utils/getTravelImage";
 
 const DestinationCard = ({ destination }) => {
+  const imgSrc = getTravelImage(destination.coverImage, destination.name);
+
   return (
     <motion.div whileHover={{ y: -6 }} transition={{ duration: 0.25 }}>
       <Link to={`/destinations/${destination.slug}`} className="card group block relative">
         <div className="relative aspect-[3/4] overflow-hidden">
           <img
-            src={destination.coverImage || "https://images.unsplash.com/photo-1476514525535-07fb3b4ae5f1?w=600"}
+            src={imgSrc}
             alt={destination.name}
+            onError={(e) => {
+              e.currentTarget.onerror = null;
+              e.currentTarget.src = "https://unsplash.com";
+            }}
             className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
             loading="lazy"
           />
