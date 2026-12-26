@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import toast from "react-hot-toast";
-import { FiTag, FiPlus, FiTrash2, FiCheck, FiCalendar, FiUsers } from "react-icons/fi";
+import { FiStar, FiPlus, FiX, FiCheck, FiCalendar, FiUsers } from "react-icons/fi";
 import { THEMES } from "../../../utils/themes";
 import { useSeasonalTheme } from "../../../context/SeasonalThemeContext";
 import * as destinationService from "../../../services/destinationService";
@@ -396,7 +396,7 @@ const ManageOffers = () => {
         </div>
 
         <button type="submit" disabled={saving} className="btn-primary">
-          <FiTag size={15} /> {saving ? "Saving Offer..." : "Publish Offer"}
+          <FiStar size={15} /> {saving ? "Saving Offer..." : "Publish Offer"}
         </button>
       </form>
 
@@ -459,7 +459,7 @@ const ManageOffers = () => {
                     className="p-2 text-ink/40 hover:text-red-600"
                     aria-label="Delete offer"
                   >
-                    <FiTrash2 size={15} />
+                    <FiX size={16} />
                   </button>
                 </div>
               </div>
