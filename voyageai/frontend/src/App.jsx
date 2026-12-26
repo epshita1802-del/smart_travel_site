@@ -30,6 +30,7 @@ import Favorites from "./pages/dashboard/Favorites";
 
 import AdminLayout from "./pages/dashboard/admin/AdminLayout";
 import AdminOverview from "./pages/dashboard/admin/AdminOverview";
+import ManageOffers from "./pages/dashboard/admin/ManageOffers";
 import ManageUsers from "./pages/dashboard/admin/ManageUsers";
 import ManageDestinations from "./pages/dashboard/admin/ManageDestinations";
 import ManageTours from "./pages/dashboard/admin/ManageTours";
@@ -76,6 +77,7 @@ function App() {
                 <Route element={<AdminRoute />}>
                   <Route path="admin" element={<AdminLayout />}>
                     <Route index element={<AdminOverview />} />
+                    <Route path="offers" element={<ManageOffers />} />
                     <Route path="users" element={<ManageUsers />} />
                     <Route path="destinations" element={<ManageDestinations />} />
                     <Route path="tours" element={<ManageTours />} />
