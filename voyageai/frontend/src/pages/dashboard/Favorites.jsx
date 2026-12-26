@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
+import { FiSparkles } from "react-icons/fi";
 import Loader from "../../components/Loader";
 import EmptyState from "../../components/EmptyState";
 import TourCard from "../../components/TourCard";
@@ -13,7 +14,7 @@ const Favorites = () => {
     setLoading(true);
     try {
       const data = await userService.getFavorites();
-      setFavorites(data);
+      setFavorites(data || []);
     } catch (error) {
       console.error(error);
     } finally {
@@ -33,7 +34,18 @@ const Favorites = () => {
 
   return (
     <div>
-      <h1 className="text-2xl font-display font-bold mb-6">Favorite Tours</h1>
+      <div className="flex flex-wrap items-center justify-between gap-3 mb-6">
+        <div>
+          <h1 className="text-2xl font-display font-bold">Favorite Tours</h1>
+          <p className="text-xs text-ink/50 mt-0.5">Your saved Indian tour packages — ready to book or customize with AI.</p>
+        </div>
+        {favorites.length > 0 && (
+          <Link to="/ai-planner" className="btn-outline !py-2 !px-4 text-xs">
+            <FiSparkles className="text-coral-500" /> Customize in AI Planner
+          </Link>
+        )}
+      </div>
+
       {favorites.length === 0 ? (
         <EmptyState title="No favorites yet" message="Tap the heart icon on any tour to save it here." action={<Link to="/packages" className="btn-primary">Browse Tours</Link>} />
       ) : (
