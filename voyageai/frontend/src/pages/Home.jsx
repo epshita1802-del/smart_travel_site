@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import {
-  FiCompass, FiCpu, FiShield, FiArrowRight, FiMapPin, FiStar, FiPlay,
+  FiCompass, FiCpu, FiShield, FiArrowRight, FiMapPin, FiStar, FiPlay, FiCalendar, FiPackage,
 } from "react-icons/fi";
 import HeroSearchBar from "../components/HeroSearchBar";
 import DestinationCard from "../components/DestinationCard";
@@ -112,6 +112,25 @@ const features = [
     title: "Transparent booking",
     text: "Clear per-person pricing in INR, flexible cancellations, and a personal dashboard for every journey.",
   },
+  {
+    icon: FiCalendar,
+    badge: "Custom Routes",
+    title: "Day-by-day scheduling",
+    text: "Morning, afternoon, and evening local recommendations tailored to your travel pace and season.",
+  },
+  {
+    icon: FiPackage,
+    badge: "Smart Gear",
+    title: "Weather-ready checklists",
+    text: "Auto-generated packing lists for high-altitude treks, coastal beaches, and heritage walks.",
+  },
+];
+
+const AI_CTA_PILLS = [
+  "✨ 98% Manali Snow Match",
+  "🗓️ 4-Day Jaipur Heritage Plan",
+  "🎒 Ladakh Altitude Checklist",
+  "💰 Instant INR Budget Split",
 ];
 
 const Home = () => {
@@ -120,6 +139,7 @@ const Home = () => {
   const [tours, setTours] = useState([]);
   const [loading, setLoading] = useState(true);
   const [activeSlide, setActiveSlide] = useState(0);
+  const [tourBatch, setTourBatch] = useState(0);
   const [videoFailed, setVideoFailed] = useState(false);
 
   useEffect(() => {
@@ -127,7 +147,7 @@ const Home = () => {
       try {
         const [destRes, tourRes] = await Promise.all([
           destinationService.getDestinations({ featured: true, limit: 4 }),
-          tourService.getTours({ featured: true, limit: 6 }),
+          tourService.getTours({ limit: 9 }),
         ]);
         setDestinations(destRes.data || []);
         setTours(tourRes.data || []);
@@ -140,6 +160,7 @@ const Home = () => {
     load();
   }, []);
 
+  // Auto-cycle hero destination showcase every 4.5s
   useEffect(() => {
     const interval = setInterval(() => {
       setActiveSlide((prev) => (prev + 1) % HERO_SHOWCASE.length);
@@ -147,172 +168,185 @@ const Home = () => {
     return () => clearInterval(interval);
   }, []);
 
+  // Auto-cycle 3-package showcase every 6s
+  const totalBatches = Math.max(1, Math.ceil(tours.length / 3));
+  useEffect(() => {
+    if (totalBatches <= 1) return;
+    const timer = setInterval(() => {
+      setTourBatch((prev) => (prev + 1) % totalBatches);
+    }, 6000);
+    return () => clearInterval(timer);
+  }, [totalBatches]);
+
+  const visibleTours = tours.slice(tourBatch * 3, tourBatch * 3 + 3);
   const currentCard = HERO_SHOWCASE[activeSlide];
 
   return (
     <div className="relative overflow-x-hidden">
       <AmbientTravelDecor />
 
-      {/* Live Video + Interactive Floating Showcase Hero */}
-      <section className="relative overflow-hidden bg-ocean-gradient min-h-[82vh] flex items-center z-10">
-        {/* Live Background Video with Automatic Ken Burns Image Fallback */}
-        <div className="absolute inset-0 overflow-hidden">
-          {!videoFailed ? (
-            <video
-              autoPlay
-              muted
-              loop
-              playsInline
-              poster={HERO_FALLBACK_POSTER}
-              onError={() => setVideoFailed(true)}
-              className="w-full h-full object-cover opacity-35 scale-105"
-            >
-              <source src={HERO_VIDEOS[0]} type="video/mp4" />
-              <source src={HERO_VIDEOS[1]} type="video/mp4" />
-            </video>
-          ) : (
-            <motion.img
-              src={HERO_FALLBACK_POSTER}
-              alt=""
-              animate={{ scale: [1.02, 1.12, 1.02] }}
-              transition={{ duration: 14, repeat: Infinity, ease: "easeInOut" }}
-              className="w-full h-full object-cover opacity-35"
-            />
-          )}
-          <div className="absolute inset-0 bg-gradient-to-r from-ink/85 via-ink/60 to-ink/40" />
-        </div>
+      {/* Compact Framed Hero Banner (Leaves Navbar Clean & Uncrowded) */}
+      <section className="container-app pt-4 pb-6 relative z-10">
+        <div className="relative overflow-hidden bg-ocean-gradient rounded-3xl min-h-[66vh] flex items-center shadow-xl border border-ink/10">
+          {/* Live Background Video with Automatic Ken Burns Image Fallback */}
+          <div className="absolute inset-0 overflow-hidden">
+            {!videoFailed ? (
+              <video
+                autoPlay
+                muted
+                loop
+                playsInline
+                poster={HERO_FALLBACK_POSTER}
+                onError={() => setVideoFailed(true)}
+                className="w-full h-full object-cover opacity-35 scale-105"
+              >
+                <source src={HERO_VIDEOS[0]} type="video/mp4" />
+                <source src={HERO_VIDEOS[1]} type="video/mp4" />
+              </video>
+            ) : (
+              <motion.img
+                src={HERO_FALLBACK_POSTER}
+                alt=""
+                animate={{ scale: [1.02, 1.12, 1.02] }}
+                transition={{ duration: 14, repeat: Infinity, ease: "easeInOut" }}
+                className="w-full h-full object-cover opacity-35"
+              />
+            )}
+            <div className="absolute inset-0 bg-gradient-to-r from-ink/85 via-ink/60 to-ink/40" />
+          </div>
 
-        {/* Animated Ambient Light Orbs */}
-        <motion.div
-          animate={{ scale: [1, 1.15, 1], opacity: [0.25, 0.4, 0.25] }}
-          transition={{ duration: 8, repeat: Infinity, ease: "easeInOut" }}
-          className="absolute -top-28 -right-28 w-96 h-96 rounded-full bg-coral-500/35 blur-3xl pointer-events-none"
-        />
-        <motion.div
-          animate={{ scale: [1.1, 1, 1.1], opacity: [0.2, 0.35, 0.2] }}
-          transition={{ duration: 9, repeat: Infinity, ease: "easeInOut" }}
-          className="absolute -bottom-28 -left-20 w-80 h-80 rounded-full bg-ocean-300/25 blur-3xl pointer-events-none"
-        />
-
-        <div className="container-app relative z-10 py-14 lg:py-16 grid lg:grid-cols-[1.1fr_0.9fr] gap-10 items-center">
+          {/* Animated Ambient Light Orbs */}
           <motion.div
-            initial={{ opacity: 0, y: 18 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6 }}
-          >
-            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/10 backdrop-blur-md border border-white/15 text-coral-300 text-xs font-semibold uppercase tracking-wider mb-4">
-              <FiCpu /> AI-Powered Indian Travel Planner
-            </div>
+            animate={{ scale: [1, 1.15, 1], opacity: [0.25, 0.4, 0.25] }}
+            transition={{ duration: 8, repeat: Infinity, ease: "easeInOut" }}
+            className="absolute -top-24 -right-24 w-80 h-80 rounded-full bg-coral-500/35 blur-3xl pointer-events-none"
+          />
+          <motion.div
+            animate={{ scale: [1.1, 1, 1.1], opacity: [0.2, 0.35, 0.2] }}
+            transition={{ duration: 9, repeat: Infinity, ease: "easeInOut" }}
+            className="absolute -bottom-24 -left-20 w-72 h-72 rounded-full bg-ocean-300/25 blur-3xl pointer-events-none"
+          />
 
-            <h1 className="text-4xl sm:text-5xl lg:text-6xl font-display font-bold text-white leading-[1.06] text-balance mb-5">
-              Journeys planned by you, <span className="text-coral-300">perfected</span> by AI
-            </h1>
-
-            <p className="text-white/75 text-base sm:text-lg mb-6 max-w-lg leading-relaxed">
-              Discover handpicked Indian destinations, book curated tours in INR, and let VoyageAI
-              craft your day-wise itinerary and packing list in seconds.
-            </p>
-
-            <HeroSearchBar />
-
-            <div className="flex flex-wrap items-center gap-2 mt-4">
-              <span className="text-xs text-white/50 font-medium">Trending:</span>
-              {QUICK_SEARCH_CHIPS.map((place) => (
-                <Link
-                  key={place}
-                  to={`/packages?search=${encodeURIComponent(place)}`}
-                  className="text-xs font-medium px-3 py-1 rounded-full bg-white/10 hover:bg-coral-500 text-white/85 hover:text-white backdrop-blur-sm border border-white/10 transition-colors"
-                >
-                  {place}
-                </Link>
-              ))}
-            </div>
-
-            <div className="grid grid-cols-4 gap-4 sm:gap-8 mt-8 pt-6 border-t border-white/10 max-w-lg">
-              {stats.map((s) => (
-                <div key={s.label}>
-                  <p className="font-display font-bold text-xl sm:text-2xl text-white">{s.value}</p>
-                  <p className="text-[11px] sm:text-xs text-white/55">{s.label}</p>
-                </div>
-              ))}
-            </div>
-          </motion.div>
-
-          {/* Right Column: Interactive Floating Destination Deck */}
-          <div className="hidden lg:block relative">
+          <div className="w-full px-6 sm:px-10 lg:px-12 py-10 lg:py-12 relative z-10 grid lg:grid-cols-[1.15fr_0.85fr] gap-8 items-center">
             <motion.div
-              animate={{ y: [0, -8, 0] }}
-              transition={{ duration: 6, repeat: Infinity, ease: "easeInOut" }}
-              className="relative max-w-md mx-auto"
+              initial={{ opacity: 0, y: 16 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.6 }}
             >
-              <div className="relative rounded-3xl overflow-hidden shadow-2xl border-4 border-white/15 aspect-[4/4.6] bg-ink">
-                <AnimatePresence mode="wait">
-                  <motion.img
-                    key={currentCard.id}
-                    src={currentCard.image}
-                    alt={currentCard.name}
-                    initial={{ opacity: 0.3, scale: 1.08 }}
-                    animate={{ opacity: 1, scale: 1 }}
-                    exit={{ opacity: 0.3 }}
-                    transition={{ duration: 0.8, ease: "easeOut" }}
-                    className="w-full h-full object-cover"
-                  />
-                </AnimatePresence>
-                <div className="absolute inset-0 bg-gradient-to-t from-ink/85 via-ink/15 to-transparent" />
-
-                <div className="absolute top-4 right-4 px-3 py-1.5 rounded-full bg-black/45 backdrop-blur-md text-white text-xs font-semibold flex items-center gap-1.5 border border-white/15">
-                  <FiPlay size={11} className="text-coral-400" /> {currentCard.tag}
-                </div>
-
-                <div className="absolute bottom-5 left-5 right-5 text-white">
-                  <p className="text-xs uppercase tracking-wider text-coral-300 font-semibold">
-                    {currentCard.state}, India
-                  </p>
-                  <div className="flex items-end justify-between gap-2 mt-1">
-                    <h3 className="font-display font-bold text-2xl">{currentCard.name}</h3>
-                    <span className="text-xs font-bold bg-white/15 backdrop-blur-md px-3 py-1 rounded-full">
-                      {currentCard.price}
-                    </span>
-                  </div>
-                </div>
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 backdrop-blur-md border border-white/15 text-coral-300 text-[11px] font-semibold uppercase tracking-wider mb-3">
+                <FiCpu /> AI-Powered Indian Travel Planner
               </div>
 
-              <motion.div
-                key={currentCard.id + "-badge"}
-                initial={{ opacity: 0, x: -16 }}
-                animate={{ opacity: 1, x: 0 }}
-                transition={{ duration: 0.45 }}
-                className="absolute -left-8 top-8 bg-white/95 backdrop-blur-md rounded-2xl p-4 shadow-xl border border-ink/5 w-52"
-              >
-                <div className="flex items-center justify-between mb-1">
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-coral-600">
-                    AI Recommended
-                  </span>
-                  <span className="text-[11px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full">
-                    {currentCard.match}
-                  </span>
-                </div>
-                <p className="font-display font-bold text-sm text-ink">{currentCard.name}</p>
-                <p className="text-[11px] text-ink/50 mt-0.5">Personalized itinerary ready</p>
-              </motion.div>
+              <h1 className="text-3xl sm:text-5xl font-display font-bold text-white leading-[1.08] text-balance mb-4">
+                Journeys planned by you, <span className="text-coral-300">perfected</span> by AI
+              </h1>
 
-              <div className="flex items-center justify-center gap-2 mt-4">
-                {HERO_SHOWCASE.map((item, idx) => (
-                  <button
-                    key={item.id}
-                    type="button"
-                    onClick={() => setActiveSlide(idx)}
-                    className={`px-3 py-1 rounded-full text-xs font-semibold transition-all ${
-                      activeSlide === idx
-                        ? "bg-coral-500 text-white shadow-glow"
-                        : "bg-white/15 text-white/75 hover:bg-white/25 backdrop-blur-sm"
-                    }`}
+              <p className="text-white/75 text-sm sm:text-base mb-5 max-w-lg leading-relaxed">
+                Discover handpicked Indian destinations, book curated tours in INR, and let VoyageAI
+                craft your day-wise itinerary and packing list in seconds.
+              </p>
+
+              <HeroSearchBar />
+
+              <div className="flex flex-wrap items-center gap-2 mt-3.5">
+                <span className="text-xs text-white/50 font-medium">Trending:</span>
+                {QUICK_SEARCH_CHIPS.map((place) => (
+                  <Link
+                    key={place}
+                    to={`/packages?search=${encodeURIComponent(place)}`}
+                    className="text-xs font-medium px-2.5 py-1 rounded-full bg-white/10 hover:bg-coral-500 text-white/85 hover:text-white backdrop-blur-sm border border-white/10 transition-colors"
                   >
-                    {item.name.split(" ")[0]}
-                  </button>
+                    {place}
+                  </Link>
+                ))}
+              </div>
+
+              <div className="grid grid-cols-4 gap-4 sm:gap-6 mt-6 pt-5 border-t border-white/10 max-w-lg">
+                {stats.map((s) => (
+                  <div key={s.label}>
+                    <p className="font-display font-bold text-lg sm:text-2xl text-white">{s.value}</p>
+                    <p className="text-[11px] text-white/55">{s.label}</p>
+                  </div>
                 ))}
               </div>
             </motion.div>
+
+            {/* Right Column: Compact Interactive Floating Destination Deck */}
+            <div className="hidden lg:block relative">
+              <motion.div
+                animate={{ y: [0, -6, 0] }}
+                transition={{ duration: 6, repeat: Infinity, ease: "easeInOut" }}
+                className="relative max-w-sm mx-auto"
+              >
+                <div className="relative rounded-2xl overflow-hidden shadow-2xl border-2 border-white/15 aspect-[4/4.1] bg-ink">
+                  <AnimatePresence mode="wait">
+                    <motion.img
+                      key={currentCard.id}
+                      src={currentCard.image}
+                      alt={currentCard.name}
+                      initial={{ opacity: 0.3, scale: 1.07 }}
+                      animate={{ opacity: 1, scale: 1 }}
+                      exit={{ opacity: 0.3 }}
+                      transition={{ duration: 0.8, ease: "easeOut" }}
+                      className="w-full h-full object-cover"
+                    />
+                  </AnimatePresence>
+                  <div className="absolute inset-0 bg-gradient-to-t from-ink/85 via-ink/15 to-transparent" />
+
+                  <div className="absolute top-3.5 right-3.5 px-2.5 py-1 rounded-full bg-black/45 backdrop-blur-md text-white text-[11px] font-semibold flex items-center gap-1.5 border border-white/15">
+                    <FiPlay size={10} className="text-coral-400" /> {currentCard.tag}
+                  </div>
+
+                  <div className="absolute bottom-4 left-4 right-4 text-white">
+                    <p className="text-[11px] uppercase tracking-wider text-coral-300 font-semibold">
+                      {currentCard.state}, India
+                    </p>
+                    <div className="flex items-end justify-between gap-2 mt-0.5">
+                      <h3 className="font-display font-bold text-xl">{currentCard.name}</h3>
+                      <span className="text-[11px] font-bold bg-white/15 backdrop-blur-md px-2.5 py-1 rounded-full shrink-0">
+                        {currentCard.price}
+                      </span>
+                    </div>
+                  </div>
+                </div>
+
+                <motion.div
+                  key={currentCard.id + "-badge"}
+                  initial={{ opacity: 0, x: -14 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  transition={{ duration: 0.45 }}
+                  className="absolute -left-6 top-6 bg-white/95 backdrop-blur-md rounded-2xl p-3.5 shadow-xl border border-ink/5 w-48"
+                >
+                  <div className="flex items-center justify-between mb-1">
+                    <span className="text-[9px] font-bold uppercase tracking-wider text-coral-600">
+                      AI Pick
+                    </span>
+                    <span className="text-[10px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full">
+                      {currentCard.match}
+                    </span>
+                  </div>
+                  <p className="font-display font-bold text-xs text-ink truncate">{currentCard.name}</p>
+                  <p className="text-[10px] text-ink/50 mt-0.5">Itinerary ready</p>
+                </motion.div>
+
+                <div className="flex items-center justify-center gap-1.5 mt-3">
+                  {HERO_SHOWCASE.map((item, idx) => (
+                    <button
+                      key={item.id}
+                      type="button"
+                      onClick={() => setActiveSlide(idx)}
+                      className={`px-2.5 py-1 rounded-full text-[11px] font-semibold transition-all ${
+                        activeSlide === idx
+                          ? "bg-coral-500 text-white shadow-glow"
+                          : "bg-white/15 text-white/75 hover:bg-white/25 backdrop-blur-sm"
+                      }`}
+                    >
+                      {item.name.split(" ")[0]}
+                    </button>
+                  ))}
+                </div>
+              </motion.div>
+            </div>
           </div>
         </div>
       </section>
@@ -333,43 +367,45 @@ const Home = () => {
         </motion.div>
       </div>
 
-      {/* Features with Animated Accent Top-Bar & Floating Icon Glow */}
-      <section className="container-app py-16 relative z-10">
-        <div className="text-center max-w-2xl mx-auto mb-10">
+      {/* Why VoyageAI: Continuous Left-to-Right Running Card Loop */}
+      <section className="py-14 relative z-10 overflow-hidden">
+        <div className="container-app text-center max-w-2xl mx-auto mb-9">
           <span className="section-eyebrow justify-center">Why VoyageAI</span>
           <h2 className="text-3xl sm:text-4xl font-display font-bold mt-2 text-balance">
             Everything you need for your next Indian journey
           </h2>
         </div>
-        <div className="grid md:grid-cols-3 gap-6">
-          {features.map((f, i) => (
-            <motion.div
-              key={f.title}
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              whileHover={{ y: -6 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.35, delay: i * 0.1 }}
-              className="card p-7 relative overflow-hidden group border border-ink/5 hover:border-coral-500/30 transition-colors"
-            >
-              <div className="absolute top-0 left-0 right-0 h-1 bg-sunset-gradient scale-x-0 group-hover:scale-x-100 transition-transform duration-300 origin-left" />
-              <div className="flex items-center justify-between mb-4">
-                <div className="w-12 h-12 rounded-2xl bg-coral-50 text-coral-600 group-hover:bg-coral-500 group-hover:text-white flex items-center justify-center transition-colors duration-300">
-                  <f.icon size={22} />
+
+        <div className="relative w-full overflow-hidden py-2">
+          <motion.div
+            animate={{ x: ["-50%", "0%"] }}
+            transition={{ duration: 26, repeat: Infinity, ease: "linear" }}
+            className="flex gap-6 w-max px-3"
+          >
+            {[...features, ...features].map((f, i) => (
+              <div
+                key={`${f.title}-${i}`}
+                className="card p-7 w-[310px] sm:w-[350px] shrink-0 relative overflow-hidden group border border-ink/5 hover:border-coral-500/35 hover:-translate-y-1 transition-all duration-300"
+              >
+                <div className="absolute top-0 left-0 right-0 h-1 bg-sunset-gradient scale-x-0 group-hover:scale-x-100 transition-transform duration-300 origin-left" />
+                <div className="flex items-center justify-between mb-4">
+                  <div className="w-12 h-12 rounded-2xl bg-coral-50 text-coral-600 group-hover:bg-coral-500 group-hover:text-white flex items-center justify-center transition-colors duration-300">
+                    <f.icon size={22} />
+                  </div>
+                  <span className="text-[11px] font-bold uppercase tracking-wider text-ink/45 bg-sand-100 px-2.5 py-1 rounded-full">
+                    {f.badge}
+                  </span>
                 </div>
-                <span className="text-[11px] font-bold uppercase tracking-wider text-ink/40 bg-sand-100 px-2.5 py-1 rounded-full">
-                  {f.badge}
-                </span>
+                <h3 className="font-display font-semibold text-xl mb-2 text-ink">{f.title}</h3>
+                <p className="text-ink/55 text-sm leading-relaxed">{f.text}</p>
               </div>
-              <h3 className="font-display font-semibold text-xl mb-2 text-ink">{f.title}</h3>
-              <p className="text-ink/55 text-sm leading-relaxed">{f.text}</p>
-            </motion.div>
-          ))}
+            ))}
+          </motion.div>
         </div>
       </section>
 
       {/* Featured destinations */}
-      <section className="bg-sand-100/75 backdrop-blur-[2px] py-16 relative z-10">
+      <section className="bg-sand-100/75 backdrop-blur-[2px] py-14 relative z-10">
         <div className="container-app">
           <motion.div
             initial={{ opacity: 0, y: 14 }}
@@ -406,57 +442,80 @@ const Home = () => {
         </div>
       </section>
 
-      {/* Featured tours */}
-      <section className="container-app py-16 relative z-10">
-        <motion.div
-          initial={{ opacity: 0, y: 14 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          className="flex items-end justify-between mb-8 flex-wrap gap-4"
-        >
+      {/* Auto-Fading Popular Tour Packages (3 Cards Swapping Every 6 Seconds) */}
+      <section className="container-app py-14 relative z-10">
+        <div className="flex items-end justify-between mb-8 flex-wrap gap-4">
           <div>
-            <span className="section-eyebrow">Best sellers</span>
+            <span className="section-eyebrow">Best sellers • Auto-updating</span>
             <h2 className="text-3xl sm:text-4xl font-display font-bold mt-2">Popular tour packages</h2>
           </div>
-          <Link to="/packages" className="btn-outline">
-            View all <FiArrowRight />
-          </Link>
-        </motion.div>
+          <div className="flex items-center gap-3">
+            {totalBatches > 1 && (
+              <div className="flex items-center gap-1.5">
+                {Array.from({ length: totalBatches }).map((_, idx) => (
+                  <button
+                    key={idx}
+                    type="button"
+                    onClick={() => setTourBatch(idx)}
+                    aria-label={`Show package set ${idx + 1}`}
+                    className={`h-2.5 rounded-full transition-all ${
+                      tourBatch === idx ? "w-7 bg-coral-500" : "w-2.5 bg-ink/20 hover:bg-ink/40"
+                    }`}
+                  />
+                ))}
+              </div>
+            )}
+            <Link to="/packages" className="btn-outline">
+              View all <FiArrowRight />
+            </Link>
+          </div>
+        </div>
 
         {loading ? (
           <Loader />
         ) : (
-          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
-            {tours.map((t, idx) => (
-              <motion.div
-                key={t._id}
-                initial={{ opacity: 0, y: 18 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ delay: idx * 0.08 }}
-              >
-                <TourCard tour={t} />
-              </motion.div>
-            ))}
-          </div>
+          <AnimatePresence mode="wait">
+            <motion.div
+              key={tourBatch}
+              initial={{ opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -12 }}
+              transition={{ duration: 0.65, ease: "easeInOut" }}
+              className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6"
+            >
+              {visibleTours.map((t) => (
+                <TourCard key={t._id} tour={t} />
+              ))}
+            </motion.div>
+          </AnimatePresence>
         )}
       </section>
 
-      {/* Animated AI Planner CTA with Scenic Parallax Backdrop */}
+      {/* Interactive AI Planner CTA with Floating Preview Pills & Orbital Rings */}
       <section className="container-app pb-16 relative z-10">
         <motion.div
           initial={{ opacity: 0, scale: 0.97 }}
           whileInView={{ opacity: 1, scale: 1 }}
+          whileHover={{ y: -4 }}
           viewport={{ once: true }}
-          className="relative rounded-3xl overflow-hidden bg-ocean-gradient p-10 lg:p-14 text-center shadow-xl"
+          transition={{ duration: 0.4 }}
+          className="relative rounded-3xl overflow-hidden bg-ocean-gradient p-10 lg:p-14 text-center shadow-xl border border-white/10"
         >
           <img
             src={CTA_BG_PHOTO}
             alt=""
             className="absolute inset-0 w-full h-full object-cover opacity-25 mix-blend-luminosity pointer-events-none"
           />
-          <div className="absolute inset-0 bg-gradient-to-r from-ink/80 via-ocean-900/75 to-coral-900/70 pointer-events-none" />
+          <div className="absolute inset-0 bg-gradient-to-r from-ink/85 via-ocean-900/75 to-coral-900/70 pointer-events-none" />
 
+          {/* Pulsing Glow Orbs */}
+          <motion.div
+            animate={{ scale: [1, 1.25, 1], opacity: [0.25, 0.45, 0.25] }}
+            transition={{ duration: 6, repeat: Infinity, ease: "easeInOut" }}
+            className="absolute top-1/2 left-1/4 -translate-y-1/2 w-64 h-64 rounded-full bg-coral-500/30 blur-3xl pointer-events-none"
+          />
+
+          {/* Orbital Dashed Rings */}
           <motion.div
             animate={{ rotate: 360 }}
             transition={{ duration: 28, repeat: Infinity, ease: "linear" }}
@@ -468,21 +527,37 @@ const Home = () => {
             className="absolute -bottom-24 -right-20 w-72 h-72 rounded-full border-2 border-dashed border-white/20 pointer-events-none"
           />
 
-          <div className="relative z-10">
+          <div className="relative z-10 max-w-2xl mx-auto">
             <motion.div
-              animate={{ y: [0, -5, 0] }}
-              transition={{ duration: 3, repeat: Infinity, ease: "easeInOut" }}
+              animate={{ y: [0, -6, 0], rotate: [0, 6, -6, 0] }}
+              transition={{ duration: 4, repeat: Infinity, ease: "easeInOut" }}
               className="w-14 h-14 rounded-2xl bg-coral-500/90 backdrop-blur-md flex items-center justify-center mx-auto mb-4 shadow-glow"
             >
               <FiStar className="text-white" size={28} />
             </motion.div>
-            <h2 className="text-3xl sm:text-4xl font-display font-bold text-white mb-3 max-w-xl mx-auto text-balance">
+
+            <h2 className="text-3xl sm:text-4xl font-display font-bold text-white mb-3 text-balance">
               Not sure where to go? Let AI plan it for you.
             </h2>
-            <p className="text-white/85 mb-7 max-w-lg mx-auto text-sm sm:text-base">
+            <p className="text-white/85 mb-6 text-sm sm:text-base">
               Get personalized Indian destination picks, INR budget estimates, and a day-by-day itinerary in seconds.
             </p>
-            <Link to="/ai-planner" className="btn bg-coral-500 text-white hover:bg-coral-600 hover:-translate-y-0.5 shadow-lg border-0">
+
+            {/* Floating Animated AI Feature Pills */}
+            <div className="flex flex-wrap items-center justify-center gap-2.5 mb-8">
+              {AI_CTA_PILLS.map((pill, idx) => (
+                <motion.span
+                  key={pill}
+                  animate={{ y: [0, idx % 2 === 0 ? -4 : 4, 0] }}
+                  transition={{ duration: 3.5 + idx * 0.4, repeat: Infinity, ease: "easeInOut" }}
+                  className="text-xs font-semibold text-white/90 bg-white/10 backdrop-blur-md border border-white/15 px-3.5 py-1.5 rounded-full"
+                >
+                  {pill}
+                </motion.span>
+              ))}
+            </div>
+
+            <Link to="/ai-planner" className="btn bg-coral-500 text-white hover:bg-coral-600 hover:-translate-y-0.5 shadow-lg border-0 px-7 py-3">
               Try AI Planner <FiArrowRight />
             </Link>
           </div>
