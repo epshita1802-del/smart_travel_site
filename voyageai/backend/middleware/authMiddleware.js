@@ -2,6 +2,8 @@ import jwt from "jsonwebtoken";
 import asyncHandler from "./asyncHandler.js";
 import User from "../models/User.js";
 
+const DEMO_ADMIN_EMAIL = "admin@voyageai.com";
+
 export const protect = asyncHandler(async (req, res, next) => {
   let token;
 
@@ -36,10 +38,20 @@ export const protect = asyncHandler(async (req, res, next) => {
 });
 
 export const admin = (req, res, next) => {
-  if (req.user && req.user.role === "admin") {
-    next();
-  } else {
+  if (!req.user || req.user.role !== "admin") {
     res.status(403);
     throw new Error("Not authorized as an admin");
   }
+
+  const isDemoAdmin = req.user.email?.toLowerCase() === DEMO_ADMIN_EMAIL;
+  const isWriteRequest = ["POST", "PUT", "PATCH", "DELETE"].includes(req.method);
+
+  if (isDemoAdmin && isWriteRequest) {
+    res.status(403);
+    throw new Error(
+      "Demo Admin is in safe preview mode — adding, editing, or deleting live data is disabled."
+    );
+  }
+
+  next();
 };
