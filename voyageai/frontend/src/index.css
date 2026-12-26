@@ -2,13 +2,23 @@
 @tailwind components;
 @tailwind utilities;
 
+:root {
+  --theme-bg: #fdfbf6;
+  --theme-card: #ffffff;
+  --theme-primary: #fa4a17;
+  --theme-primary-hover: #eb320d;
+  --theme-secondary: #0d4c4d;
+  --theme-border: rgba(10, 31, 30, 0.1);
+}
+
 @layer base {
   html {
     scroll-behavior: smooth;
   }
 
   body {
-    @apply font-body text-ink bg-sand-50 antialiased;
+    background-color: var(--theme-bg);
+    @apply font-body text-ink antialiased transition-colors duration-500;
   }
 
   h1, h2, h3, h4 {
@@ -20,7 +30,7 @@
   }
 
   *:focus-visible {
-    outline: 2px solid #fa4a17;
+    outline: 2px solid var(--theme-primary);
     outline-offset: 2px;
   }
 }
@@ -31,15 +41,22 @@
   }
 
   .btn-primary {
-    @apply btn bg-coral-500 text-white shadow-glow hover:bg-coral-600 hover:-translate-y-0.5 active:translate-y-0;
+    background-color: var(--theme-primary);
+    @apply btn text-white shadow-glow hover:-translate-y-0.5 active:translate-y-0;
+  }
+
+  .btn-primary:hover {
+    background-color: var(--theme-primary-hover);
   }
 
   .btn-secondary {
-    @apply btn bg-ocean-800 text-white hover:bg-ocean-900 hover:-translate-y-0.5 active:translate-y-0;
+    background-color: var(--theme-secondary);
+    @apply btn text-white hover:-translate-y-0.5 active:translate-y-0;
   }
 
   .btn-outline {
-    @apply btn border-2 border-ink/15 text-ink hover:border-coral-500 hover:text-coral-600;
+    border-color: var(--theme-border);
+    @apply btn border-2 text-ink hover:border-coral-500 hover:text-coral-600 bg-white/80;
   }
 
   .btn-ghost {
@@ -47,15 +64,18 @@
   }
 
   .card {
-    @apply bg-white rounded-xl2 shadow-card overflow-hidden transition-all duration-300;
+    background-color: var(--theme-card);
+    border: 1px solid var(--theme-border);
+    @apply rounded-xl2 shadow-card overflow-hidden transition-all duration-300;
   }
 
   .glass {
-    @apply bg-white/70 backdrop-blur-xl border border-white/40 shadow-soft;
+    @apply bg-white/75 backdrop-blur-xl border border-white/40 shadow-soft;
   }
 
   .input-field {
-    @apply w-full rounded-xl border border-ink/15 bg-white px-4 py-3 text-sm text-ink placeholder:text-ink/40 focus:border-coral-500 focus:ring-2 focus:ring-coral-100 transition-all outline-none;
+    border-color: var(--theme-border);
+    @apply w-full rounded-xl border bg-white px-4 py-3 text-sm text-ink placeholder:text-ink/40 focus:border-coral-500 focus:ring-2 focus:ring-coral-100 transition-all outline-none;
   }
 
   .label {
@@ -63,7 +83,8 @@
   }
 
   .section-eyebrow {
-    @apply inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.2em] text-coral-600;
+    color: var(--theme-primary);
+    @apply inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.2em];
   }
 
   .container-app {
