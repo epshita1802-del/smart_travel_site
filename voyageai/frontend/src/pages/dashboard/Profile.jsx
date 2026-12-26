@@ -41,14 +41,14 @@ const Profile = () => {
       <AmbientTravelDecor />
 
       <div className="card overflow-hidden relative z-10">
-        <div className="h-28 bg-ocean-gradient relative">
+        <div className="h-24 bg-ocean-gradient relative">
           <span className="absolute top-4 right-4 badge bg-white/20 text-white backdrop-blur-sm capitalize text-xs font-semibold">
             {user?.role || "Traveler"} Account
           </span>
         </div>
 
         <div className="px-6 sm:px-8 pb-8">
-          <div className="flex items-end gap-4 -mt-10 mb-6">
+          <div className="relative z-10 flex items-end gap-4 -mt-9 mb-6">
             <div className="w-20 h-20 rounded-2xl bg-ink text-white border-4 border-white shadow-md flex items-center justify-center font-display font-bold text-3xl shrink-0">
               {(user?.name?.charAt(0) || "E").toUpperCase()}
             </div>
