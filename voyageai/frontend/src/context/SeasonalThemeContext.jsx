@@ -1,75 +1,98 @@
-import { createContext, useContext, useState, useEffect } from "react";
+import { createContext, useContext, useState, useEffect, useCallback } from "react";
+import { THEMES } from "../utils/themes";
+import api from "../services/api";
 
-const STORAGE_KEY = "voyageai_seasonal_theme";
-
-export const SEASONAL_THEMES = {
-  default: {
-    id: "default",
-    name: "Default Editorial",
-    isFestive: false,
-    badge: "",
-    bannerText: "",
-    promoCode: "",
-    discountPercent: 0,
-    accentGradient: "from-coral-500 to-amber-500",
-    pillBg: "bg-coral-50 text-coral-600",
-  },
-  christmas: {
-    id: "christmas",
-    name: "Christmas & New Year",
-    isFestive: true,
-    badge: "🎄 Holiday Sale • Up to 25% OFF",
-    bannerText: "Christmas & New Year Special! Save 25% on Manali, Gulmarg & Shimla snow packages",
-    promoCode: "XMAS25",
-    discountPercent: 25,
-    accentGradient: "from-red-600 via-emerald-700 to-amber-500",
-    pillBg: "bg-red-50 text-red-700",
-  },
-  diwali: {
-    id: "diwali",
-    name: "Diwali & Festive Glow",
-    isFestive: true,
-    badge: "🪔 Festive Dhamaka • 20% OFF",
-    bannerText: "Festive Season Offer! Flat 20% OFF on Jaipur, Udaipur, Varanasi & Kerala retreats",
-    promoCode: "FESTIVE20",
-    discountPercent: 20,
-    accentGradient: "from-amber-500 via-orange-600 to-rose-600",
-    pillBg: "bg-amber-50 text-amber-800",
-  },
-  summer: {
-    id: "summer",
-    name: "Summer Mountain Escape",
-    isFestive: true,
-    badge: "☀️ Summer Escape • 15% OFF",
-    bannerText: "Beat the Heat! Save 15% on Leh Ladakh, Darjeeling & Munnar hill-station getaways",
-    promoCode: "SUMMER15",
-    discountPercent: 15,
-    accentGradient: "from-sky-500 via-teal-600 to-amber-500",
-    pillBg: "bg-sky-50 text-sky-700",
-  },
-};
-
+const STORAGE_KEY = "voyageai_active_theme_v2";
 const SeasonalThemeContext = createContext();
 
 export const SeasonalThemeProvider = ({ children }) => {
   const [themeId, setThemeId] = useState(() => {
     try {
       const saved = localStorage.getItem(STORAGE_KEY);
-      return saved && SEASONAL_THEMES[saved] ? saved : "default";
+      return saved && THEMES[saved] ? saved : "default";
     } catch {
       return "default";
     }
   });
+  const [activeOffers, setActiveOffers] = useState([]);
 
+  const currentTheme = THEMES[themeId] || THEMES.default;
+
+  // Apply CSS custom properties across entire website whenever theme changes
   useEffect(() => {
     try {
       localStorage.setItem(STORAGE_KEY, themeId);
     } catch {
       // ignore storage errors
     }
-  }, [themeId]);
+    const root = document.documentElement;
+    const c = currentTheme.colors;
+    root.style.setProperty("--theme-bg", c.bg);
+    root.style.setProperty("--theme-card", c.card);
+    root.style.setProperty("--theme-primary", c.primary);
+    root.style.setProperty("--theme-primary-hover", c.primaryHover);
+    root.style.setProperty("--theme-secondary", c.secondary);
+    root.style.setProperty("--theme-border", c.border);
+  }, [themeId, currentTheme]);
 
-  const currentTheme = SEASONAL_THEMES[themeId] || SEASONAL_THEMES.default;
+  const refreshOffers = useCallback(async () => {
+    try {
+      const { data } = await api.get("/offers/active");
+      setActiveOffers(data?.data || []);
+    } catch {
+      setActiveOffers([]);
+    }
+  }, []);
+
+  useEffect(() => {
+    refreshOffers();
+  }, [refreshOffers]);
+
+  // Helper: find best active offer for a specific destination (or active theme fallback)
+  const getDestinationOffer = useCallback(
+    (destinationId) => {
+      const now = new Date();
+      const validDbOffer = activeOffers.find((o) => {
+        const notExpired = new Date(o.expiryDate) >= now && new Date(o.startDate) <= now;
+        if (!notExpired || !o.isActive) return false;
+        const themeMatches = o.themeKey === "all" || o.themeKey === themeId;
+        if (!themeMatches) return false;
+        if (o.applyToAllDestinations) return true;
+        return o.destinations?.some((d) => (d._id || d) === destinationId);
+      });
+
+      if (validDbOffer) {
+        return {
+          label: validDbOffer.promoLabel || validDbOffer.title,
+          code: validDbOffer.promoCode,
+          discountType: validDbOffer.discountType,
+          discountValue: validDbOffer.discountValue,
+          categoryDiscounts: validDbOffer.categoryDiscounts || { solo: 0, couple: 0, family: 0 },
+          expiryDate: validDbOffer.expiryDate,
+        };
+      }
+
+      if (currentTheme.isFestive) {
+        return {
+          label: `${currentTheme.name.split("—")[0].trim()} Special`,
+          code: currentTheme.promoCode,
+          discountType: "percentage",
+          discountValue: currentTheme.discountPercent,
+          categoryDiscounts: {
+            solo: currentTheme.discountPercent,
+            couple: currentTheme.discountPercent + 3,
+            family: currentTheme.discountPercent + 5,
+          },
+          expiryDate: null,
+        };
+      }
+
+      return null;
+    },
+    [activeOffers, currentTheme, themeId]
+  );
+
+  const hasAnyOffers = currentTheme.isFestive || activeOffers.length > 0;
 
   return (
     <SeasonalThemeContext.Provider
@@ -77,7 +100,10 @@ export const SeasonalThemeProvider = ({ children }) => {
         themeId,
         setThemeId,
         currentTheme,
-        isFestive: currentTheme.isFestive,
+        isFestive: hasAnyOffers,
+        activeOffers,
+        refreshOffers,
+        getDestinationOffer,
       }}
     >
       {children}
