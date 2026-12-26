@@ -63,9 +63,6 @@ const HERO_SHOWCASE = [
 const HERO_FALLBACK_POSTER =
   IMG_HOST + "/photo-1469474968028-56623f02e42e?auto=format&fit=crop&w=1600&q=80";
 
-const POLAROID_MOUNTAIN_IMG =
-  IMG_HOST + "/photo-1626621341517-bbf3d9990a23?auto=format&fit=crop&w=400&q=80";
-
 if (typeof window !== "undefined") {
   HERO_SHOWCASE.forEach((item) => {
     const img = new Image();
@@ -501,78 +498,48 @@ const Home = () => {
         )}
       </section>
 
-      {/* Compact Scenic Scrapbook AI Planner CTA (Matching Your Mockup) */}
+      {/* Compact Scenic AI Planner CTA Using Your Exact Background Art */}
       <section className="container-app pb-14 relative z-10">
         <motion.div
           initial={{ opacity: 0, scale: 0.98 }}
           whileInView={{ opacity: 1, scale: 1 }}
+          whileHover={{ y: -3 }}
           viewport={{ once: true }}
           transition={{ duration: 0.4 }}
-          className="relative rounded-3xl overflow-hidden bg-ocean-gradient px-6 py-8 sm:px-10 sm:py-9 text-center shadow-xl border border-white/15"
+          className="relative rounded-3xl overflow-hidden bg-[#0A252D] px-6 py-8 sm:px-10 sm:py-9 text-center shadow-xl border border-white/15"
         >
-          {/* Misty Lake, Mountains & Palace Scenic Layer */}
+          {/* Your Exact Scenic Illustration (Gently Faded for Crisp Text Readability) */}
           <img
-            src="/bg2.png"
+            src="/ai-cta-bg.png"
             alt=""
-            className="absolute inset-0 w-full h-full object-cover object-center opacity-45 pointer-events-none"
-          />
-          <div className="absolute inset-0 bg-gradient-to-r from-[#0B2D36]/85 via-[#0F4C5C]/70 to-[#143D47]/80 pointer-events-none" />
-
-          {/* Left Floating Tilted Mountain Polaroid & Dotted Plane Trail */}
-          <motion.div
-            animate={{ y: [0, -5, 0], rotate: [-7, -5, -7] }}
-            transition={{ duration: 6, repeat: Infinity, ease: "easeInOut" }}
-            className="hidden md:block absolute left-6 top-5 w-28 p-1.5 bg-white rounded-xl shadow-xl pointer-events-none"
-          >
-            <img
-              src={POLAROID_MOUNTAIN_IMG}
-              alt=""
-              className="w-full h-20 object-cover rounded-lg"
-            />
-            <p className="text-[9px] font-bold text-ink/60 text-center mt-1">Manali • Ladakh</p>
-          </motion.div>
-
-          {/* Top-Left Dotted Flight Path & Paper Airplane */}
-          <svg
-            viewBox="0 0 180 70"
-            className="hidden lg:block absolute left-32 top-3 w-36 h-14 text-white/60 pointer-events-none"
-            fill="none"
-          >
-            <path d="M6 52 C45 64, 95 45, 136 22" stroke="currentColor" strokeWidth="1.75" strokeDasharray="4 5" />
-            <path d="M140 20 L166 14 L151 28 L155 38 L145 30 L135 34 Z" fill="#FFFFFF" />
-          </svg>
-
-          {/* Right Floating Hot Air Balloon & Compass Ring */}
-          <motion.div
-            animate={{ y: [0, -7, 0] }}
-            transition={{ duration: 5.5, repeat: Infinity, ease: "easeInOut" }}
-            className="hidden md:flex flex-col items-center absolute right-10 top-5 pointer-events-none opacity-85"
-          >
-            <div className="w-11 h-13 rounded-t-full rounded-b-xl bg-gradient-to-b from-amber-300 via-coral-400 to-rose-500 shadow-lg border border-white/40" />
-            <div className="w-4 h-2.5 bg-amber-900 rounded-sm mt-1" />
-          </motion.div>
-
-          <motion.div
-            animate={{ rotate: 360 }}
-            transition={{ duration: 30, repeat: Infinity, ease: "linear" }}
-            className="hidden lg:block absolute -right-12 -bottom-12 w-44 h-44 rounded-full border-2 border-dashed border-white/25 pointer-events-none"
+            className="absolute inset-0 w-full h-full object-cover object-center opacity-60 pointer-events-none select-none"
           />
 
-          {/* Center Compact Content */}
+          {/* Soft Center Radial Vignette So Text & Pills Read Clearly While Edges Stay Vivid */}
+          <div
+            aria-hidden="true"
+            className="absolute inset-0 pointer-events-none"
+            style={{
+              background:
+                "radial-gradient(circle at center, rgba(10, 32, 38, 0.72) 0%, rgba(10, 32, 38, 0.42) 65%, rgba(10, 32, 38, 0.25) 100%)",
+            }}
+          />
+
+          {/* Center Crisp Typography & Action Button */}
           <div className="relative z-10 max-w-xl mx-auto">
             <motion.div
               animate={{ y: [0, -4, 0] }}
               transition={{ duration: 3.5, repeat: Infinity, ease: "easeInOut" }}
               className="w-11 h-11 rounded-xl bg-coral-500 flex items-center justify-center mx-auto mb-3 shadow-glow border border-white/25"
             >
-              <FiStar className="text-white" size={22} />
+              <FiStar className="text-white" size={21} />
             </motion.div>
 
-            <h2 className="text-2xl sm:text-3xl font-display font-bold text-white mb-2 text-balance">
+            <h2 className="text-2xl sm:text-3xl font-display font-bold text-white mb-2 text-balance drop-shadow-sm">
               Not sure where to <span className="text-amber-300">go?</span> Let{" "}
               <span className="text-coral-300">AI</span> plan it for you.
             </h2>
-            <p className="text-white/85 mb-4 text-xs sm:text-sm max-w-md mx-auto">
+            <p className="text-white/90 mb-4 text-xs sm:text-sm max-w-md mx-auto drop-shadow-sm">
               Get personalized Indian destination picks, INR budget estimates, and a day-by-day itinerary in seconds.
             </p>
 
@@ -583,7 +550,7 @@ const Home = () => {
                   key={pill}
                   animate={{ y: [0, idx % 2 === 0 ? -3 : 3, 0] }}
                   transition={{ duration: 3.5 + idx * 0.4, repeat: Infinity, ease: "easeInOut" }}
-                  className="text-[11px] font-semibold text-white/95 bg-white/15 backdrop-blur-md border border-white/20 px-3 py-1 rounded-full"
+                  className="text-[11px] font-semibold text-white bg-black/35 backdrop-blur-md border border-white/25 px-3 py-1 rounded-full shadow-sm"
                 >
                   {pill}
                 </motion.span>
