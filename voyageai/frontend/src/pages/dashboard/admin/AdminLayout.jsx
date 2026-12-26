@@ -1,5 +1,5 @@
 import { NavLink, Outlet } from "react-router-dom";
-import { FiShield, FiStar } from "react-icons/fi";
+import { FiSettings, FiStar } from "react-icons/fi";
 import { useAuth } from "../../../context/AuthContext";
 import { useSeasonalTheme } from "../../../context/SeasonalThemeContext";
 
@@ -28,7 +28,7 @@ const AdminLayout = () => {
         <div>
           <div className="flex flex-wrap items-center gap-2 mb-1.5">
             <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider bg-white/15 px-3 py-0.5 rounded-full">
-              <FiShield size={12} />{" "}
+              <FiSettings size={12} />{" "}
               {isDemoAdmin ? "Demo Admin (Safe Read-Only)" : "Super Admin (Full Access)"}
             </span>
             {currentTheme.isFestive && (
