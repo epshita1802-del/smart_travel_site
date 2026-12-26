@@ -1,4 +1,7 @@
 import { NavLink, Outlet } from "react-router-dom";
+import { FiShield, FiStar } from "react-icons/fi";
+import { useAuth } from "../../../context/AuthContext";
+import { useSeasonalTheme } from "../../../context/SeasonalThemeContext";
 
 const tabs = [
   { to: "/dashboard/admin", label: "Overview", end: true },
@@ -11,12 +14,34 @@ const tabs = [
 ];
 
 const AdminLayout = () => {
-  return (
-    <div>
-      <h1 className="text-2xl font-display font-bold mb-1">Admin Panel</h1>
-      <p className="text-ink/50 text-sm mb-6">Manage users, tours, destinations, bookings and reviews.</p>
+  const { user } = useAuth();
+  const { currentTheme, isFestive } = useSeasonalTheme();
+  const isDemoAdmin = user?.email?.toLowerCase() === "admin@voyageai.com";
 
-      <div className="flex gap-2 overflow-x-auto scrollbar-hide mb-8">
+  return (
+    <div className="space-y-6">
+      <div className="card p-5 sm:p-6 bg-ocean-gradient text-white flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <div className="flex flex-wrap items-center gap-2 mb-1.5">
+            <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider bg-white/15 px-3 py-0.5 rounded-full">
+              <FiShield size={12} /> {isDemoAdmin ? "Demo Admin (Safe Read-Only)" : "Super Admin (Full Access)"}
+            </span>
+            {isFestive && (
+              <span className="inline-flex items-center gap-1 text-[11px] font-bold bg-coral-500 text-white px-3 py-0.5 rounded-full">
+                <FiStar size={11} /> {currentTheme.name} Active
+              </span>
+            )}
+          </div>
+          <h1 className="text-2xl sm:text-3xl font-display font-bold">Admin Control Center</h1>
+          <p className="text-white/75 text-xs sm:text-sm mt-0.5">
+            {isDemoAdmin
+              ? "Previewing live platform analytics & seasonal themes. Database deletions are protected."
+              : "Manage users, Indian tours, destinations, bookings, reviews, and seasonal themes."}
+          </p>
+        </div>
+      </div>
+
+      <div className="flex gap-2 overflow-x-auto scrollbar-hide pb-1">
         {tabs.map((tab) => (
           <NavLink
             key={tab.to}
@@ -24,7 +49,9 @@ const AdminLayout = () => {
             end={tab.end}
             className={({ isActive }) =>
               `px-4 py-2 rounded-full text-sm font-semibold whitespace-nowrap transition-colors ${
-                isActive ? "bg-ocean-700 text-white" : "bg-white text-ink/60 hover:text-ink"
+                isActive
+                  ? "bg-ocean-700 text-white shadow-sm"
+                  : "bg-white text-ink/65 hover:text-ink border border-ink/5"
               }`
             }
           >
