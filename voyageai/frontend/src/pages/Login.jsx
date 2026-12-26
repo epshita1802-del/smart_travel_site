@@ -66,7 +66,7 @@ const Login = () => {
               type="button"
               disabled={loading}
               onClick={() => {
-                setForm({ email: "admin@voyageai.com", password: "Admin@12345" });
+                setForm({ email: "admin@voyageai.com", password: "easypassword" });
                 setError("");
                 toast.success("Demo Admin credentials filled!");
               }}
