@@ -1,6 +1,6 @@
 import { Link } from "react-router-dom";
 import { motion } from "framer-motion";
-import { FiArrowUpRight, FiTag } from "react-icons/fi";
+import { FiArrowUpRight, FiStar } from "react-icons/fi";
 import RatingStars from "./RatingStars";
 import { getTravelImage, DEFAULT_TRAVEL_IMAGE } from "../utils/getTravelImage";
 import { useSeasonalTheme } from "../context/SeasonalThemeContext";
@@ -47,7 +47,7 @@ const DestinationCard = ({ destination }) => {
                 style={{ backgroundColor: "var(--theme-primary)" }}
                 className="inline-flex items-center gap-1 text-white text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full shadow-md"
               >
-                <FiTag size={10} /> {offer.label} • {discountBadgeText}
+                <FiStar size={10} /> {offer.label} • {discountBadgeText}
               </span>
             </div>
           )}
