@@ -8,7 +8,7 @@ const BG_IMAGES = [
   "/bg5.png",
 ];
 
-// Preload all 5 background images once into browser cache so page transitions have 0ms delay
+// Preload all 5 background images once into browser cache for 0ms instant display
 if (typeof window !== "undefined") {
   BG_IMAGES.forEach((src) => {
     const img = new Image();
@@ -29,7 +29,7 @@ const AmbientTravelDecor = () => {
   return (
     <div
       aria-hidden="true"
-      className="pointer-events-none fixed inset-0 overflow-hidden z-0"
+      className="pointer-events-none fixed inset-0 overflow-hidden -z-10"
     >
       {BG_IMAGES.map((src, i) => (
         <img
@@ -39,7 +39,7 @@ const AmbientTravelDecor = () => {
           loading="eager"
           decoding="async"
           className={`absolute inset-0 w-full h-full object-cover object-center select-none transition-opacity duration-1000 ${
-            i === index ? "opacity-55" : "opacity-0"
+            i === index ? "opacity-60" : "opacity-0"
           }`}
         />
       ))}
