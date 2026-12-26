@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { FiBookOpen, FiHeart, FiCompass, FiArrowRight, FiBookmark, FiTrash2, FiStar } from "react-icons/fi";
+import { FiBookOpen, FiHeart, FiCompass, FiArrowRight, FiStar } from "react-icons/fi";
 import toast from "react-hot-toast";
 import Loader from "../../components/Loader";
 import { useAuth } from "../../context/AuthContext";
@@ -79,7 +79,7 @@ const Overview = () => {
           <p className="text-xs text-ink/50">Saved tours</p>
         </div>
         <div className="card p-5">
-          <FiBookmark className="text-coral-500 mb-2.5" size={20} />
+          <FiStar className="text-coral-500 mb-2.5" size={20} />
           <p className="font-display font-bold text-2xl">{savedAiTrips.length}</p>
           <p className="text-xs text-ink/50">Saved AI trips</p>
         </div>
@@ -129,10 +129,9 @@ const Overview = () => {
                   </Link>
                   <button
                     onClick={() => handleDeleteAiTrip(trip.id)}
-                    className="p-1.5 text-ink/35 hover:text-red-500"
-                    aria-label="Delete saved trip"
+                    className="px-2 py-1 text-xs font-semibold text-ink/40 hover:text-red-500"
                   >
-                    <FiTrash2 size={14} />
+                    Remove
                   </button>
                 </div>
               </div>
