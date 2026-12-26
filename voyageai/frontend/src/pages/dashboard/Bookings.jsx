@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import toast from "react-hot-toast";
-import { FiCalendar, FiUsers, FiX, FiMapPin } from "react-icons/fi";
+import { FiCalendar, FiUsers, FiX } from "react-icons/fi";
 import Loader from "../../components/Loader";
 import EmptyState from "../../components/EmptyState";
 import ConfirmModal from "../../components/ConfirmModal";
@@ -106,9 +106,7 @@ const Bookings = () => {
                     </Link>
                     <span className={`badge capitalize ${statusStyles[b.status]}`}>{b.status}</span>
                   </div>
-                  <p className="text-xs text-ink/45 mb-2 flex items-center gap-1">
-                    <FiMapPin size={12} className="text-coral-500" /> {locText}
-                  </p>
+                  <p className="text-xs text-ink/45 mb-2">{locText}</p>
                   <div className="flex flex-wrap items-center gap-4 text-xs text-ink/55">
                     <span className="flex items-center gap-1">
                       <FiCalendar /> {new Date(b.travelDate).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })}
@@ -147,3 +145,4 @@ const Bookings = () => {
 };
 
 export default Bookings;
+
