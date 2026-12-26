@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { Link, NavLink, useNavigate } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
-import { FiMenu, FiX, FiUser, FiLogOut, FiHeart, FiGrid, FiCompass, FiTag } from "react-icons/fi";
+import { FiMenu, FiX, FiUser, FiLogOut, FiHeart, FiGrid, FiCompass, FiStar } from "react-icons/fi";
 import { useAuth } from "../context/AuthContext";
 import { useSeasonalTheme } from "../context/SeasonalThemeContext";
 
@@ -94,7 +94,7 @@ const Navbar = () => {
                 link.isOffer && isActive ? { backgroundColor: "var(--theme-primary)" } : undefined
               }
             >
-              {link.isOffer && <FiTag size={13} />}
+              {link.isOffer && <FiStar size={13} />}
               {link.label}
             </NavLink>
           ))}
@@ -179,7 +179,7 @@ const Navbar = () => {
                     }`
                   }
                 >
-                  {link.isOffer && <FiTag size={14} className="text-coral-500" />}
+                  {link.isOffer && <FiStar size={14} className="text-coral-500" />}
                   {link.label}
                 </NavLink>
               ))}
