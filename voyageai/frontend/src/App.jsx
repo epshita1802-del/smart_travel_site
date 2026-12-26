@@ -1,6 +1,8 @@
 import { Routes, Route } from "react-router-dom";
 import { Toaster } from "react-hot-toast";
 
+import { SeasonalThemeProvider } from "./context/SeasonalThemeContext";
+import FestiveOverlay from "./components/FestiveOverlay";
 import Navbar from "./components/Navbar";
 import Footer from "./components/Footer";
 import ProtectedRoute from "./components/ProtectedRoute";
@@ -13,6 +15,7 @@ import Packages from "./pages/Packages";
 import TourDetails from "./pages/TourDetails";
 import Booking from "./pages/Booking";
 import AIPlanner from "./pages/AIPlanner";
+import Offers from "./pages/Offers";
 import Login from "./pages/Login";
 import Register from "./pages/Register";
 import About from "./pages/About";
@@ -36,57 +39,61 @@ import ManageMessages from "./pages/dashboard/admin/ManageMessages";
 
 function App() {
   return (
-    <div className="flex flex-col min-h-screen">
-      <Toaster
-        position="top-right"
-        toastOptions={{
-          style: { borderRadius: "12px", fontSize: "14px", fontWeight: 500 },
-          success: { iconTheme: { primary: "#fa4a17", secondary: "#fff" } },
-        }}
-      />
-      <Navbar />
+    <SeasonalThemeProvider>
+      <div className="flex flex-col min-h-screen">
+        <FestiveOverlay />
+        <Toaster
+          position="top-right"
+          toastOptions={{
+            style: { borderRadius: "12px", fontSize: "14px", fontWeight: 500 },
+            success: { iconTheme: { primary: "#fa4a17", secondary: "#fff" } },
+          }}
+        />
+        <Navbar />
 
-      <main className="flex-1">
-        <Routes>
-          <Route path="/" element={<Home />} />
-          <Route path="/destinations" element={<Destinations />} />
-          <Route path="/destinations/:slug" element={<DestinationDetails />} />
-          <Route path="/packages" element={<Packages />} />
-          <Route path="/packages/:slug" element={<TourDetails />} />
-          <Route path="/ai-planner" element={<AIPlanner />} />
-          <Route path="/about" element={<About />} />
-          <Route path="/contact" element={<Contact />} />
-          <Route path="/login" element={<Login />} />
-          <Route path="/register" element={<Register />} />
+        <main className="flex-1">
+          <Routes>
+            <Route path="/" element={<Home />} />
+            <Route path="/destinations" element={<Destinations />} />
+            <Route path="/destinations/:slug" element={<DestinationDetails />} />
+            <Route path="/packages" element={<Packages />} />
+            <Route path="/packages/:slug" element={<TourDetails />} />
+            <Route path="/offers" element={<Offers />} />
+            <Route path="/ai-planner" element={<AIPlanner />} />
+            <Route path="/about" element={<About />} />
+            <Route path="/contact" element={<Contact />} />
+            <Route path="/login" element={<Login />} />
+            <Route path="/register" element={<Register />} />
 
-          <Route element={<ProtectedRoute />}>
-            <Route path="/booking/:slug" element={<Booking />} />
-            <Route path="/dashboard" element={<Dashboard />}>
-              <Route index element={<Overview />} />
-              <Route path="profile" element={<Profile />} />
-              <Route path="bookings" element={<Bookings />} />
-              <Route path="favorites" element={<Favorites />} />
+            <Route element={<ProtectedRoute />}>
+              <Route path="/booking/:slug" element={<Booking />} />
+              <Route path="/dashboard" element={<Dashboard />}>
+                <Route index element={<Overview />} />
+                <Route path="profile" element={<Profile />} />
+                <Route path="bookings" element={<Bookings />} />
+                <Route path="favorites" element={<Favorites />} />
 
-              <Route element={<AdminRoute />}>
-                <Route path="admin" element={<AdminLayout />}>
-                  <Route index element={<AdminOverview />} />
-                  <Route path="users" element={<ManageUsers />} />
-                  <Route path="destinations" element={<ManageDestinations />} />
-                  <Route path="tours" element={<ManageTours />} />
-                  <Route path="bookings" element={<ManageBookings />} />
-                  <Route path="reviews" element={<ManageReviews />} />
-                  <Route path="messages" element={<ManageMessages />} />
+                <Route element={<AdminRoute />}>
+                  <Route path="admin" element={<AdminLayout />}>
+                    <Route index element={<AdminOverview />} />
+                    <Route path="users" element={<ManageUsers />} />
+                    <Route path="destinations" element={<ManageDestinations />} />
+                    <Route path="tours" element={<ManageTours />} />
+                    <Route path="bookings" element={<ManageBookings />} />
+                    <Route path="reviews" element={<ManageReviews />} />
+                    <Route path="messages" element={<ManageMessages />} />
+                  </Route>
                 </Route>
               </Route>
             </Route>
-          </Route>
 
-          <Route path="*" element={<NotFound />} />
-        </Routes>
-      </main>
+            <Route path="*" element={<NotFound />} />
+          </Routes>
+        </main>
 
-      <Footer />
-    </div>
+        <Footer />
+      </div>
+    </SeasonalThemeProvider>
   );
 }
 
