@@ -1,10 +1,11 @@
 import { useState, useEffect } from "react";
 import { Link, NavLink, useNavigate } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
-import { FiMenu, FiX, FiUser, FiLogOut, FiHeart, FiGrid, FiCompass } from "react-icons/fi";
+import { FiMenu, FiX, FiUser, FiLogOut, FiHeart, FiGrid, FiCompass, FiTag } from "react-icons/fi";
 import { useAuth } from "../context/AuthContext";
+import { useSeasonalTheme } from "../context/SeasonalThemeContext";
 
-const navLinks = [
+const baseNavLinks = [
   { to: "/destinations", label: "Destinations" },
   { to: "/packages", label: "Packages" },
   { to: "/ai-planner", label: "AI Planner" },
@@ -17,7 +18,17 @@ const Navbar = () => {
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const { user, isAuthenticated, isAdmin, logoutUser } = useAuth();
+  const { currentTheme, isFestive } = useSeasonalTheme();
   const navigate = useNavigate();
+
+  const navLinks = isFestive
+    ? [
+        baseNavLinks[0],
+        baseNavLinks[1],
+        { to: "/offers", label: "Offers", isOffer: true },
+        ...baseNavLinks.slice(2),
+      ]
+    : baseNavLinks;
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 20);
@@ -34,9 +45,21 @@ const Navbar = () => {
   return (
     <header
       className={`sticky top-0 z-50 transition-all duration-300 ${
-        scrolled ? "bg-white/90 backdrop-blur-xl shadow-card" : "bg-transparent"
+        scrolled ? "bg-white/95 backdrop-blur-xl shadow-card" : "bg-white/80 backdrop-blur-md"
       }`}
     >
+      {/* Exclusive Festive Announcement Strip */}
+      {isFestive && (
+        <div className={`bg-gradient-to-r ${currentTheme.accentGradient} text-white text-xs py-1.5 px-4 text-center font-medium`}>
+          <Link to="/offers" className="inline-flex items-center gap-2 hover:underline">
+            <span>{currentTheme.bannerText}</span>
+            <span className="bg-white/20 px-2 py-0.5 rounded-full font-bold text-[11px]">
+              Code: {currentTheme.promoCode}
+            </span>
+          </Link>
+        </div>
+      )}
+
       <nav className="container-app flex items-center justify-between h-20">
         <Link to="/" className="flex items-center gap-2 z-10" onClick={() => setOpen(false)}>
           <div className="w-9 h-9 rounded-xl bg-sunset-gradient flex items-center justify-center text-white font-display font-bold text-lg shadow-glow">
@@ -51,11 +74,18 @@ const Navbar = () => {
               key={link.to}
               to={link.to}
               className={({ isActive }) =>
-                `px-4 py-2 rounded-full text-sm font-semibold transition-colors ${
-                  isActive ? "text-coral-600 bg-coral-50" : "text-ink/70 hover:text-ink hover:bg-ink/5"
-                }`
+                link.isOffer
+                  ? `px-4 py-2 rounded-full text-sm font-bold flex items-center gap-1.5 transition-all ${
+                      isActive
+                        ? "bg-coral-500 text-white shadow-glow"
+                        : `${currentTheme.pillBg} hover:opacity-90`
+                    }`
+                  : `px-4 py-2 rounded-full text-sm font-semibold transition-colors ${
+                      isActive ? "text-coral-600 bg-coral-50" : "text-ink/70 hover:text-ink hover:bg-ink/5"
+                    }`
               }
             >
+              {link.isOffer && <FiTag size={13} />}
               {link.label}
             </NavLink>
           ))}
@@ -66,14 +96,10 @@ const Navbar = () => {
             <div className="relative">
               <button
                 onClick={() => setMenuOpen((v) => !v)}
-                className="flex items-center gap-2 pl-1 pr-3 py-1 rounded-full border border-ink/10 hover:border-coral-300 transition-colors"
+                className="flex items-center gap-2 pl-1 pr-3 py-1 rounded-full border border-ink/10 hover:border-coral-300 transition-colors bg-white"
               >
-                <div className="w-8 h-8 rounded-full bg-ocean-gradient flex items-center justify-center text-white text-xs font-bold overflow-hidden">
-                  {user.avatar ? (
-                    <img src={user.avatar} alt={user.name} className="w-full h-full object-cover" />
-                  ) : (
-                    user.name?.charAt(0).toUpperCase()
-                  )}
+                <div className="w-8 h-8 rounded-full bg-ocean-gradient flex items-center justify-center text-white text-xs font-bold">
+                  {(user.name?.charAt(0) || "U").toUpperCase()}
                 </div>
                 <span className="text-sm font-semibold text-ink">{user.name?.split(" ")[0]}</span>
               </button>
@@ -136,9 +162,12 @@ const Navbar = () => {
                   to={link.to}
                   onClick={() => setOpen(false)}
                   className={({ isActive }) =>
-                    `px-4 py-3 rounded-xl text-sm font-semibold ${isActive ? "text-coral-600 bg-coral-50" : "text-ink/70"}`
+                    `px-4 py-3 rounded-xl text-sm font-semibold flex items-center gap-2 ${
+                      isActive ? "text-coral-600 bg-coral-50" : "text-ink/70"
+                    }`
                   }
                 >
+                  {link.isOffer && <FiTag size={14} className="text-coral-500" />}
                   {link.label}
                 </NavLink>
               ))}
