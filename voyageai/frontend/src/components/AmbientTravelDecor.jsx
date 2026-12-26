@@ -1,5 +1,4 @@
 import { useEffect, useState } from "react";
-import { motion, AnimatePresence } from "framer-motion";
 
 const BG_IMAGES = [
   "/bg1.png",
@@ -8,6 +7,14 @@ const BG_IMAGES = [
   "/bg4.png",
   "/bg5.png",
 ];
+
+// Preload all 5 background images once into browser cache so page transitions have 0ms delay
+if (typeof window !== "undefined") {
+  BG_IMAGES.forEach((src) => {
+    const img = new Image();
+    img.src = src;
+  });
+}
 
 const AmbientTravelDecor = () => {
   const [index, setIndex] = useState(0);
@@ -24,18 +31,18 @@ const AmbientTravelDecor = () => {
       aria-hidden="true"
       className="pointer-events-none fixed inset-0 overflow-hidden z-0"
     >
-      <AnimatePresence mode="sync">
-        <motion.img
-          key={BG_IMAGES[index]}
-          src={BG_IMAGES[index]}
+      {BG_IMAGES.map((src, i) => (
+        <img
+          key={src}
+          src={src}
           alt=""
-          initial={{ opacity: 0, scale: 1.03 }}
-          animate={{ opacity: 0.65, scale: 1 }}
-          exit={{ opacity: 0 }}
-          transition={{ duration: 1.8, ease: "easeInOut" }}
-          className="absolute inset-0 w-full h-full object-cover object-center select-none"
+          loading="eager"
+          decoding="async"
+          className={`absolute inset-0 w-full h-full object-cover object-center select-none transition-opacity duration-1000 ${
+            i === index ? "opacity-55" : "opacity-0"
+          }`}
         />
-      </AnimatePresence>
+      ))}
     </div>
   );
 };
