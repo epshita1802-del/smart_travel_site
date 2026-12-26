@@ -7,7 +7,11 @@ import EmptyState from "../../components/EmptyState";
 import ConfirmModal from "../../components/ConfirmModal";
 import * as bookingService from "../../services/bookingService";
 import { getErrorMessage } from "../../services/api";
-import { getTravelImage, DEFAULT_TRAVEL_IMAGE } from "../../utils/getTravelImage";
+
+const FALLBACK_IMG = "https://" + "unsplash.com";
+
+const getSafeImg = (url) =>
+  url && url.startsWith("https://") && !url.includes("localhost") ? url : FALLBACK_IMG;
 
 const statusStyles = {
   pending: "bg-amber-50 text-amber-700",
@@ -80,7 +84,6 @@ const Bookings = () => {
       ) : (
         <div className="space-y-4">
           {filtered.map((b) => {
-            const imgSrc = getTravelImage(b.tour?.coverImage, b.tour?.title || "");
             const rawName = (b.tour?.destination?.name || "").trim();
             const cityFromTitle = (b.tour?.title || "").split(" ")[0];
             const locText = rawName ? `${rawName}, India` : cityFromTitle ? `${cityFromTitle}, India` : "India";
@@ -88,11 +91,11 @@ const Bookings = () => {
             return (
               <div key={b._id} className="card p-4 sm:p-5 flex flex-col sm:flex-row gap-4 sm:items-center">
                 <img
-                  src={imgSrc}
+                  src={getSafeImg(b.tour?.coverImage)}
                   alt={b.tour?.title || "Tour"}
                   onError={(e) => {
                     e.currentTarget.onerror = null;
-                    e.currentTarget.src = DEFAULT_TRAVEL_IMAGE;
+                    e.currentTarget.src = FALLBACK_IMG;
                   }}
                   className="w-full sm:w-28 h-28 rounded-xl object-cover shrink-0"
                 />
