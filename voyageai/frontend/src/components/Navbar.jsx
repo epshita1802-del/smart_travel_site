@@ -45,16 +45,19 @@ const Navbar = () => {
   return (
     <header
       className={`sticky top-0 z-50 transition-all duration-300 ${
-        scrolled ? "bg-white/95 backdrop-blur-xl shadow-card" : "bg-white/80 backdrop-blur-md"
+        scrolled ? "bg-white/95 backdrop-blur-xl shadow-card" : "bg-white/85 backdrop-blur-md"
       }`}
     >
-      {/* Exclusive Festive Announcement Strip */}
-      {isFestive && (
-        <div className={`bg-gradient-to-r ${currentTheme.accentGradient} text-white text-xs py-1.5 px-4 text-center font-medium`}>
-          <Link to="/offers" className="inline-flex items-center gap-2 hover:underline">
-            <span>{currentTheme.bannerText}</span>
-            <span className="bg-white/20 px-2 py-0.5 rounded-full font-bold text-[11px]">
-              Code: {currentTheme.promoCode}
+      {/* Festive Wishes & Promo Code Announcement Strip */}
+      {currentTheme.isFestive && (
+        <div
+          style={{ background: currentTheme.colors.bannerBg }}
+          className="text-white text-xs py-1.5 px-4 text-center font-medium"
+        >
+          <Link to="/offers" className="inline-flex flex-wrap items-center justify-center gap-2 hover:underline">
+            <span>{currentTheme.wish}</span>
+            <span className="bg-white/20 px-2.5 py-0.5 rounded-full font-bold text-[11px]">
+              Code: {currentTheme.promoCode} ({currentTheme.discountPercent}% OFF)
             </span>
           </Link>
         </div>
@@ -62,7 +65,10 @@ const Navbar = () => {
 
       <nav className="container-app flex items-center justify-between h-20">
         <Link to="/" className="flex items-center gap-2 z-10" onClick={() => setOpen(false)}>
-          <div className="w-9 h-9 rounded-xl bg-sunset-gradient flex items-center justify-center text-white font-display font-bold text-lg shadow-glow">
+          <div
+            style={{ backgroundColor: "var(--theme-primary)" }}
+            className="w-9 h-9 rounded-xl flex items-center justify-center text-white font-display font-bold text-lg shadow-glow"
+          >
             V
           </div>
           <span className="font-display font-bold text-xl tracking-tight text-ink">VoyageAI</span>
@@ -77,12 +83,15 @@ const Navbar = () => {
                 link.isOffer
                   ? `px-4 py-2 rounded-full text-sm font-bold flex items-center gap-1.5 transition-all ${
                       isActive
-                        ? "bg-coral-500 text-white shadow-glow"
-                        : `${currentTheme.pillBg} hover:opacity-90`
+                        ? "text-white shadow-glow"
+                        : "bg-coral-50 text-coral-700 hover:bg-coral-100"
                     }`
                   : `px-4 py-2 rounded-full text-sm font-semibold transition-colors ${
                       isActive ? "text-coral-600 bg-coral-50" : "text-ink/70 hover:text-ink hover:bg-ink/5"
                     }`
+              }
+              style={({ isActive }) =>
+                link.isOffer && isActive ? { backgroundColor: "var(--theme-primary)" } : undefined
               }
             >
               {link.isOffer && <FiTag size={13} />}
@@ -98,7 +107,10 @@ const Navbar = () => {
                 onClick={() => setMenuOpen((v) => !v)}
                 className="flex items-center gap-2 pl-1 pr-3 py-1 rounded-full border border-ink/10 hover:border-coral-300 transition-colors bg-white"
               >
-                <div className="w-8 h-8 rounded-full bg-ocean-gradient flex items-center justify-center text-white text-xs font-bold">
+                <div
+                  style={{ backgroundColor: "var(--theme-secondary)" }}
+                  className="w-8 h-8 rounded-full flex items-center justify-center text-white text-xs font-bold"
+                >
                   {(user.name?.charAt(0) || "U").toUpperCase()}
                 </div>
                 <span className="text-sm font-semibold text-ink">{user.name?.split(" ")[0]}</span>
