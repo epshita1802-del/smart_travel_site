@@ -1,6 +1,6 @@
 import { useState } from "react";
 import toast from "react-hot-toast";
-import { FiCamera, FiShield } from "react-icons/fi";
+import { FiCamera } from "react-icons/fi";
 import { useAuth } from "../../context/AuthContext";
 import * as authService from "../../services/authService";
 import { getErrorMessage } from "../../services/api";
@@ -48,8 +48,8 @@ const Profile = () => {
           <h1 className="text-2xl font-display font-bold">Edit Profile</h1>
           <p className="text-xs text-ink/50 mt-0.5">Update your personal details and contact number.</p>
         </div>
-        <span className="badge bg-ocean-50 text-ocean-700 capitalize flex items-center gap-1">
-          <FiShield size={12} /> {user?.role || "Traveler"}
+        <span className="badge bg-ocean-50 text-ocean-700 capitalize">
+          {user?.role || "Traveler"}
         </span>
       </div>
 
