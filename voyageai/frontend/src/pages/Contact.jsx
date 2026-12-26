@@ -7,6 +7,10 @@ import * as contactService from "../services/contactService";
 import { getErrorMessage } from "../services/api";
 import AmbientTravelDecor from "../components/AmbientTravelDecor";
 
+const WHATSAPP_URL =
+  "https://whatsapp.com" +
+  encodeURIComponent("Hi VoyageAI! I would like to inquire about an Indian tour package.");
+
 const QUICK_TOPICS = [
   {
     label: "Custom Indian Tour",
@@ -33,8 +37,8 @@ const QUICK_TOPICS = [
 const SOCIAL_LINKS = [
   {
     name: "WhatsApp",
-    handle: "Instant Chat",
-    href: "https://wa.me.",
+    handle: "+91 65456 46534",
+    href: WHATSAPP_URL,
     icon: FaWhatsapp,
     badgeClass: "bg-emerald-50 text-emerald-600 group-hover:bg-emerald-500 group-hover:text-white",
   },
@@ -227,7 +231,7 @@ const Contact = () => {
               {submitting ? <FiLoader className="animate-spin" /> : <FiSend />} Send Message
             </button>
             <a
-              href="https://wa.me."
+              href={WHATSAPP_URL}
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex items-center gap-2 text-xs font-semibold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 px-4 py-2.5 rounded-full transition-colors"
