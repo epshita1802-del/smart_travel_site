@@ -1,9 +1,10 @@
 import { useState } from "react";
 import toast from "react-hot-toast";
-import { FiCamera } from "react-icons/fi";
+import { FiCamera, FiCheck } from "react-icons/fi";
 import { useAuth } from "../../context/AuthContext";
 import * as authService from "../../services/authService";
 import { getErrorMessage } from "../../services/api";
+import AmbientTravelDecor from "../../components/AmbientTravelDecor";
 
 const Profile = () => {
   const { user, updateUserData } = useAuth();
@@ -42,59 +43,68 @@ const Profile = () => {
   };
 
   return (
-    <div className="card p-6 sm:p-8 max-w-2xl">
-      <div className="flex items-center justify-between mb-6">
-        <div>
-          <h1 className="text-2xl font-display font-bold">Edit Profile</h1>
-          <p className="text-xs text-ink/50 mt-0.5">Update your personal details and contact number.</p>
-        </div>
-        <span className="badge bg-ocean-50 text-ocean-700 capitalize">
-          {user?.role || "Traveler"}
-        </span>
-      </div>
+    <div className="relative max-w-2xl">
+      <AmbientTravelDecor />
 
-      <form onSubmit={handleSubmit}>
-        <div className="flex items-center gap-5 mb-7 pb-6 border-b border-ink/5">
-          <div className="relative">
-            <div className="w-20 h-20 rounded-full bg-ocean-gradient text-white flex items-center justify-center font-bold text-2xl overflow-hidden">
-              {preview ? <img src={preview} alt="" className="w-full h-full object-cover" /> : user?.name?.charAt(0).toUpperCase()}
+      <div className="card overflow-hidden relative z-10">
+        {/* Decorative Ocean Cover Header */}
+        <div className="h-28 bg-ocean-gradient relative">
+          <span className="absolute top-4 right-4 badge bg-white/20 text-white backdrop-blur-sm capitalize text-xs font-semibold">
+            {user?.role || "Traveler"} Account
+          </span>
+        </div>
+
+        <div className="px-6 sm:px-8 pb-8">
+          {/* Overlapping Avatar */}
+          <div className="flex flex-wrap items-end justify-between gap-4 -mt-10 mb-6">
+            <div className="flex items-end gap-4">
+              <div className="relative">
+                <div className="w-20 h-20 rounded-2xl bg-ink text-white border-4 border-white shadow-md flex items-center justify-center font-display font-bold text-2xl overflow-hidden">
+                  {preview ? <img src={preview} alt="" className="w-full h-full object-cover" /> : user?.name?.charAt(0).toUpperCase()}
+                </div>
+                <label className="absolute -bottom-1 -right-1 w-7 h-7 rounded-full bg-coral-500 text-white flex items-center justify-center cursor-pointer shadow hover:bg-coral-600 transition-colors">
+                  <FiCamera size={13} />
+                  <input type="file" accept="image/*" onChange={handleAvatarChange} className="hidden" />
+                </label>
+              </div>
+              <div className="pb-1">
+                <h1 className="text-xl font-display font-bold text-ink">{user?.name}</h1>
+                <p className="text-xs text-ink/50">{user?.email}</p>
+              </div>
             </div>
-            <label className="absolute bottom-0 right-0 w-7 h-7 rounded-full bg-coral-500 text-white flex items-center justify-center cursor-pointer shadow">
-              <FiCamera size={13} />
-              <input type="file" accept="image/*" onChange={handleAvatarChange} className="hidden" />
-            </label>
           </div>
-          <div>
-            <p className="font-semibold text-base">{user?.name}</p>
-            <p className="text-xs text-ink/50">{user?.email}</p>
-          </div>
-        </div>
 
-        <div className="grid sm:grid-cols-2 gap-5 mb-5">
-          <div>
-            <label className="label">Full name</label>
-            <input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} className="input-field" required />
-          </div>
-          <div>
-            <label className="label">Email address</label>
-            <input type="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} className="input-field" required />
-          </div>
-        </div>
+          <form onSubmit={handleSubmit} className="space-y-5">
+            <div className="grid sm:grid-cols-2 gap-4">
+              <div>
+                <label className="label">Full name</label>
+                <input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} className="input-field" required />
+              </div>
+              <div>
+                <label className="label">Email address</label>
+                <input type="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} className="input-field" required />
+              </div>
+            </div>
 
-        <div className="mb-5">
-          <label className="label">Phone number</label>
-          <input value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} className="input-field" placeholder="+91 98765 43210" />
-        </div>
+            <div className="grid sm:grid-cols-2 gap-4">
+              <div>
+                <label className="label">Phone number</label>
+                <input value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} className="input-field" placeholder="+91 98765 43210" />
+              </div>
+              <div>
+                <label className="label">New password (optional)</label>
+                <input type="password" value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} className="input-field" placeholder="Leave blank to keep current" />
+              </div>
+            </div>
 
-        <div className="mb-7">
-          <label className="label">New password (leave blank to keep current)</label>
-          <input type="password" value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} className="input-field" placeholder="••••••••" />
+            <div className="pt-2 flex items-center justify-between">
+              <button type="submit" disabled={submitting} className="btn-primary">
+                <FiCheck size={15} /> {submitting ? "Saving..." : "Save Profile Changes"}
+              </button>
+            </div>
+          </form>
         </div>
-
-        <button type="submit" disabled={submitting} className="btn-primary">
-          {submitting ? "Saving..." : "Save Changes"}
-        </button>
-      </form>
+      </div>
     </div>
   );
 };
