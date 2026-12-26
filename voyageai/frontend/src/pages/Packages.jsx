@@ -1,14 +1,24 @@
 import { useEffect, useState } from "react";
 import { useSearchParams } from "react-router-dom";
-import { FiSearch, FiSliders, FiX } from "react-icons/fi";
+import { FiSearch, FiSliders, FiX, FiCompass } from "react-icons/fi";
 import TourCard from "../components/TourCard";
 import FilterSidebar from "../components/FilterSidebar";
-import Loader from "../components/Loader";
 import EmptyState from "../components/EmptyState";
 import Pagination from "../components/Pagination";
+import AmbientTravelDecor from "../components/AmbientTravelDecor";
 import useDocumentTitle from "../hooks/useDocumentTitle";
 import useDebounce from "../hooks/useDebounce";
 import * as tourService from "../services/tourService";
+
+const QUICK_TOURS = [
+  { label: "All Tours", query: "" },
+  { label: "Leh Ladakh", query: "Ladakh" },
+  { label: "Manali", query: "Manali" },
+  { label: "Kerala & Munnar", query: "Munnar" },
+  { label: "Jaipur", query: "Jaipur" },
+  { label: "Goa", query: "Goa" },
+  { label: "Rishikesh", query: "Rishikesh" },
+];
 
 const Packages = () => {
   useDocumentTitle("Tour Packages");
@@ -17,7 +27,7 @@ const Packages = () => {
   const [filters, setFilters] = useState({ category: "", difficulty: "", minPrice: "", maxPrice: "", duration: "" });
   const [sort, setSort] = useState("");
   const [page, setPage] = useState(1);
-  const [result, setResult] = useState({ data: [], pages: 1 });
+  const [result, setResult] = useState({ data: [], pages: 1, total: 0 });
   const [loading, setLoading] = useState(true);
   const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
 
@@ -46,6 +56,7 @@ const Packages = () => {
 
   const resetFilters = () => {
     setFilters({ category: "", difficulty: "", minPrice: "", maxPrice: "", duration: "" });
+    setSearch("");
     setSort("");
     setPage(1);
   };
@@ -56,44 +67,98 @@ const Packages = () => {
   };
 
   return (
-    <div className="container-app py-16">
-      <div className="text-center max-w-2xl mx-auto mb-10">
-        <span className="section-eyebrow justify-center">Handpicked journeys</span>
-        <h1 className="text-4xl font-display font-bold mt-3">Tour Packages</h1>
-        <p className="text-ink/50 mt-3">Find the perfect guided tour for your next adventure.</p>
+    <div className="container-app py-8 relative overflow-x-hidden">
+      <AmbientTravelDecor />
+
+      <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-6 relative z-10">
+        <div>
+          <span className="section-eyebrow">Handpicked Journeys</span>
+          <h1 className="text-3xl sm:text-4xl font-display font-bold mt-1.5">Tour Packages</h1>
+          <p className="text-ink/50 text-sm mt-1">
+            Find the perfect guided Indian tour for your next adventure.
+          </p>
+        </div>
+        {!loading && (
+          <div className="inline-flex items-center gap-2 text-xs font-semibold bg-white border border-ink/10 rounded-full px-4 py-2 self-start md:self-auto">
+            <FiCompass className="text-coral-500" />
+            <span>{result.total || result.data.length} tours available</span>
+          </div>
+        )}
       </div>
 
-      <div className="flex gap-3 items-center mb-8 card p-4">
-        <FiSearch className="text-ink/40 shrink-0" />
-        <input
-          value={search}
-          onChange={(e) => {
-            setSearch(e.target.value);
-            setPage(1);
-          }}
-          placeholder="Search tours by name or description..."
-          className="outline-none text-sm w-full bg-transparent"
-        />
-        <select
-          value={sort}
-          onChange={(e) => setSort(e.target.value)}
-          className="input-field !py-2 !w-auto text-sm hidden sm:block"
-        >
-          <option value="">Sort: Newest</option>
-          <option value="price-asc">Price: Low to High</option>
-          <option value="price-desc">Price: High to Low</option>
-          <option value="rating">Top rated</option>
-          <option value="duration">Shortest duration</option>
-        </select>
-        <button
-          onClick={() => setMobileFiltersOpen(true)}
-          className="btn-outline !py-2 lg:hidden shrink-0"
-        >
-          <FiSliders /> Filters
-        </button>
+      <div className="card p-3.5 mb-6 relative z-10">
+        <div className="flex flex-wrap gap-3 items-center justify-between">
+          <div className="flex items-center gap-2.5 flex-1 min-w-[200px] px-2">
+            <FiSearch className="text-ink/40 shrink-0" />
+            <input
+              value={search}
+              onChange={(e) => {
+                setSearch(e.target.value);
+                setPage(1);
+              }}
+              placeholder="Search tours by name, destination, or activity..."
+              className="outline-none text-sm w-full bg-transparent"
+            />
+            {search && (
+              <button
+                onClick={() => {
+                  setSearch("");
+                  setPage(1);
+                }}
+                className="text-ink/40 hover:text-ink"
+                aria-label="Clear search"
+              >
+                <FiX size={15} />
+              </button>
+            )}
+          </div>
+
+          <div className="flex items-center gap-2">
+            <select
+              value={sort}
+              onChange={(e) => setSort(e.target.value)}
+              className="input-field !py-2 !w-auto text-sm"
+            >
+              <option value="">Sort: Newest</option>
+              <option value="price-asc">Price: Low to High</option>
+              <option value="price-desc">Price: High to Low</option>
+              <option value="rating">Top rated</option>
+              <option value="duration">Shortest duration</option>
+            </select>
+            <button
+              onClick={() => setMobileFiltersOpen(true)}
+              className="btn-outline !py-2 lg:hidden shrink-0"
+            >
+              <FiSliders /> Filters
+            </button>
+          </div>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2 mt-3 pt-3 border-t border-ink/5">
+          <span className="text-xs font-semibold text-ink/40 mr-1">Popular:</span>
+          {QUICK_TOURS.map((chip) => {
+            const active = search.toLowerCase() === chip.query.toLowerCase();
+            return (
+              <button
+                key={chip.label}
+                onClick={() => {
+                  setSearch(chip.query);
+                  setPage(1);
+                }}
+                className={`text-xs font-medium px-3 py-1 rounded-full transition-colors ${
+                  active
+                    ? "bg-coral-500 text-white"
+                    : "bg-sand-100 text-ink/70 hover:bg-coral-500/10 hover:text-coral-600"
+                }`}
+              >
+                {chip.label}
+              </button>
+            );
+          })}
+        </div>
       </div>
 
-      <div className="grid lg:grid-cols-[280px_1fr] gap-8 items-start">
+      <div className="grid lg:grid-cols-[260px_minmax(0,1fr)] gap-6 items-start relative z-10">
         <div className="hidden lg:block lg:sticky lg:top-24">
           <FilterSidebar
             filters={filters}
@@ -124,16 +189,21 @@ const Packages = () => {
           </div>
         )}
 
-        <div>
+        <div className="min-w-0">
           {loading ? (
-            <Loader full />
+            <div className="grid sm:grid-cols-2 xl:grid-cols-3 gap-6">
+              {Array.from({ length: 6 }).map((_, idx) => (
+                <div key={idx} className="h-80 rounded-2xl bg-ink/5 animate-pulse" />
+              ))}
+            </div>
           ) : result.data.length === 0 ? (
-            <EmptyState title="No tours found" message="Try adjusting your search or filters." action={
-              <button onClick={resetFilters} className="btn-outline">Reset filters</button>
-            } />
+            <EmptyState
+              title="No tours found"
+              message="Try adjusting your search or filters."
+              action={<button onClick={resetFilters} className="btn-outline">Reset filters</button>}
+            />
           ) : (
             <>
-              <p className="text-sm text-ink/50 mb-6">{result.total} tour{result.total === 1 ? "" : "s"} found</p>
               <div className="grid sm:grid-cols-2 xl:grid-cols-3 gap-6">
                 {result.data.map((t) => (
                   <TourCard key={t._id} tour={t} />
