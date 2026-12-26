@@ -1,14 +1,17 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { FiBookOpen, FiHeart, FiCompass, FiArrowRight, FiBookmark, FiTrash2, FiSparkles } from "react-icons/fi";
+import { FiBookOpen, FiHeart, FiCompass, FiArrowRight, FiBookmark, FiTrash2, FiStar } from "react-icons/fi";
 import toast from "react-hot-toast";
 import Loader from "../../components/Loader";
 import { useAuth } from "../../context/AuthContext";
 import * as bookingService from "../../services/bookingService";
 import * as userService from "../../services/userService";
-import { getTravelImage, DEFAULT_TRAVEL_IMAGE } from "../../utils/getTravelImage";
 
 const STORAGE_KEY = "voyageai_saved_trips";
+const FALLBACK_IMG = "https://" + "unsplash.com";
+
+const getSafeImg = (url) =>
+  url && url.startsWith("https://") && !url.includes("localhost") ? url : FALLBACK_IMG;
 
 const Overview = () => {
   const { user } = useAuth();
@@ -60,7 +63,7 @@ const Overview = () => {
           <p className="text-ink/50 text-sm mt-0.5">Here's a summary of your Indian travel plans and bookings.</p>
         </div>
         <Link to="/ai-planner" className="btn-primary !py-2 !px-4 text-xs">
-          <FiSparkles size={14} /> Plan New Trip with AI
+          <FiStar size={14} /> Plan New Trip with AI
         </Link>
       </div>
 
@@ -102,7 +105,6 @@ const Overview = () => {
         </div>
       )}
 
-      {/* Saved AI Plans Section */}
       <div>
         <div className="flex items-center justify-between mb-3">
           <h2 className="font-display font-semibold text-lg">Saved AI Trips</h2>
@@ -139,7 +141,6 @@ const Overview = () => {
         )}
       </div>
 
-      {/* Recent Bookings Section */}
       <div>
         <div className="flex items-center justify-between mb-3">
           <h2 className="font-display font-semibold text-lg">Recent bookings</h2>
@@ -151,32 +152,29 @@ const Overview = () => {
           </div>
         ) : (
           <div className="space-y-3">
-            {bookings.slice(0, 3).map((b) => {
-              const imgSrc = getTravelImage(b.tour?.coverImage, b.tour?.title || "");
-              return (
-                <div key={b._id} className="card p-4 flex items-center gap-4">
-                  <img
-                    src={imgSrc}
-                    alt={b.tour?.title || "Tour"}
-                    onError={(e) => {
-                      e.currentTarget.onerror = null;
-                      e.currentTarget.src = DEFAULT_TRAVEL_IMAGE;
-                    }}
-                    className="w-16 h-16 rounded-xl object-cover shrink-0"
-                  />
-                  <div className="flex-1 min-w-0">
-                    <p className="font-semibold text-sm truncate">{b.tour?.title}</p>
-                    <p className="text-xs text-ink/45">
-                      {new Date(b.travelDate).toLocaleDateString("en-IN")} • ₹{Number(b.totalPrice || 0).toLocaleString("en-IN")}
-                    </p>
-                  </div>
-                  <span className={`badge capitalize shrink-0 ${
-                    b.status === "confirmed" ? "bg-ocean-50 text-ocean-700" :
-                    b.status === "cancelled" ? "bg-coral-50 text-coral-700" : "bg-sand-100 text-ink/60"
-                  }`}>{b.status}</span>
+            {bookings.slice(0, 3).map((b) => (
+              <div key={b._id} className="card p-4 flex items-center gap-4">
+                <img
+                  src={getSafeImg(b.tour?.coverImage)}
+                  alt={b.tour?.title || "Tour"}
+                  onError={(e) => {
+                    e.currentTarget.onerror = null;
+                    e.currentTarget.src = FALLBACK_IMG;
+                  }}
+                  className="w-16 h-16 rounded-xl object-cover shrink-0"
+                />
+                <div className="flex-1 min-w-0">
+                  <p className="font-semibold text-sm truncate">{b.tour?.title}</p>
+                  <p className="text-xs text-ink/45">
+                    {new Date(b.travelDate).toLocaleDateString("en-IN")} • ₹{Number(b.totalPrice || 0).toLocaleString("en-IN")}
+                  </p>
                 </div>
-              );
-            })}
+                <span className={`badge capitalize shrink-0 ${
+                  b.status === "confirmed" ? "bg-ocean-50 text-ocean-700" :
+                  b.status === "cancelled" ? "bg-coral-50 text-coral-700" : "bg-sand-100 text-ink/60"
+                }`}>{b.status}</span>
+              </div>
+            ))}
           </div>
         )}
       </div>
