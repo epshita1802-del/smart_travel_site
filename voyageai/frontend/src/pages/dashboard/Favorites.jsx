@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { FiSparkles } from "react-icons/fi";
+import { FiStar } from "react-icons/fi";
 import Loader from "../../components/Loader";
 import EmptyState from "../../components/EmptyState";
 import TourCard from "../../components/TourCard";
@@ -41,7 +41,7 @@ const Favorites = () => {
         </div>
         {favorites.length > 0 && (
           <Link to="/ai-planner" className="btn-outline !py-2 !px-4 text-xs">
-            <FiSparkles className="text-coral-500" /> Customize in AI Planner
+            <FiStar className="text-coral-500" /> Customize in AI Planner
           </Link>
         )}
       </div>
