@@ -1,8 +1,7 @@
 import { useEffect, useState } from "react";
 import toast from "react-hot-toast";
 import { FiStar, FiPlus, FiX, FiCheck, FiCalendar, FiUsers } from "react-icons/fi";
-import { THEMES } from "../../../utils/themes";
-import { useSeasonalTheme } from "../../../context/SeasonalThemeContext";
+import { THEMES, useSeasonalTheme } from "../../../context/SeasonalThemeContext";
 import * as destinationService from "../../../services/destinationService";
 import api, { getErrorMessage } from "../../../services/api";
 import Loader from "../../../components/Loader";
@@ -40,13 +39,13 @@ const ManageOffers = () => {
     setLoading(true);
     try {
       const [offerRes, destRes] = await Promise.all([
-        api.get("/offers"),
+        api.get("/offers").catch(() => ({ data: { data: [] } })),
         destinationService.getDestinations({ limit: 100 }),
       ]);
       setOffers(offerRes.data?.data || []);
       setDestinations(destRes.data || []);
     } catch (err) {
-      toast.error(getErrorMessage(err));
+      console.error(err);
     } finally {
       setLoading(false);
     }
