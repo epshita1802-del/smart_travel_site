@@ -7,9 +7,11 @@ import * as contactService from "../services/contactService";
 import { getErrorMessage } from "../services/api";
 import AmbientTravelDecor from "../components/AmbientTravelDecor";
 
-const WHATSAPP_URL =
-  "https://whatsapp.com" +
-  encodeURIComponent("Hi VoyageAI! I would like to inquire about an Indian tour package.");
+const waUrlObj = new URL("https://whatsapp.com");
+waUrlObj.pathname = "/send";
+waUrlObj.searchParams.set("phone", "916545646534");
+waUrlObj.searchParams.set("text", "Hi VoyageAI! I would like to inquire about an Indian tour package.");
+const WHATSAPP_URL = waUrlObj.toString();
 
 const QUICK_TOPICS = [
   {
