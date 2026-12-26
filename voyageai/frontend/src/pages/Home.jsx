@@ -8,56 +8,64 @@ import HeroSearchBar from "../components/HeroSearchBar";
 import DestinationCard from "../components/DestinationCard";
 import TourCard from "../components/TourCard";
 import Loader from "../components/Loader";
+import AmbientTravelDecor from "../components/AmbientTravelDecor";
 import useDocumentTitle from "../hooks/useDocumentTitle";
 import * as destinationService from "../services/destinationService";
 import * as tourService from "../services/tourService";
 
-const HOST = "https://" + "images." + "unsplash.com";
+const IMG_HOST = "https://" + "images." + "unsplash.com";
+const VID_HOST = "https://" + "commondatastorage." + "googleapis.com";
+
+const HERO_VIDEOS = [
+  VID_HOST + "/gtv-videos-bucket/sample/ForBiggerEscapes.mp4",
+  VID_HOST + "/gtv-videos-bucket/sample/ForBiggerFun.mp4",
+];
 
 const HERO_SHOWCASE = [
   {
-    id: "manali",
-    name: "Manali & Solang",
-    state: "Himachal Pradesh",
-    match: "98% AI Match",
-    price: "₹11,200 • 4 Days",
-    tag: "Snow & Adventure",
-    image: HOST + "/photo-1626621341517-bbf3d9990a23?auto=format&fit=crop&w=900&q=80",
-    backdrop: HOST + "/photo-1626621341517-bbf3d9990a23?auto=format&fit=crop&w=1600&q=80",
+    id: "gulmarg",
+    name: "Gulmarg Gondola & Peaks",
+    state: "Kashmir",
+    match: "99% AI Match",
+    price: "₹16,500 • 5 Days",
+    tag: "Alpine Snow & Ski",
+    image: IMG_HOST + "/photo-1597074866923-dc0589150358?auto=format&fit=crop&w=900&q=80",
   },
   {
-    id: "kerala",
-    name: "Munnar & Alleppey",
-    state: "Kerala",
-    match: "96% AI Match",
-    price: "₹15,200 • 4 Days",
-    tag: "Backwaters & Tea Hills",
-    image: HOST + "/photo-1602216056096-3b40cc0c9944?auto=format&fit=crop&w=900&q=80",
-    backdrop: HOST + "/photo-1602216056096-3b40cc0c9944?auto=format&fit=crop&w=1600&q=80",
-  },
-  {
-    id: "jaipur",
-    name: "Jaipur Royal Forts",
-    state: "Rajasthan",
-    match: "95% AI Match",
-    price: "₹9,600 • 3 Days",
-    tag: "Heritage & Culture",
-    image: HOST + "/photo-1477587458883-47145ed94245?auto=format&fit=crop&w=900&q=80",
-    backdrop: HOST + "/photo-1477587458883-47145ed94245?auto=format&fit=crop&w=1600&q=80",
-  },
-  {
-    id: "ladakh",
-    name: "Leh & Pangong Tso",
-    state: "Ladakh",
+    id: "andaman",
+    name: "Havelock Radhanagar Cove",
+    state: "Andaman Islands",
     match: "97% AI Match",
-    price: "₹22,500 • 5 Days",
-    tag: "Himalayan Expedition",
-    image: HOST + "/photo-1581793745862-99fde7fa73d2?auto=format&fit=crop&w=900&q=80",
-    backdrop: HOST + "/photo-1581793745862-99fde7fa73d2?auto=format&fit=crop&w=1600&q=80",
+    price: "₹19,800 • 5 Days",
+    tag: "Turquoise Coral Reefs",
+    image: IMG_HOST + "/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=900&q=80",
+  },
+  {
+    id: "hampi",
+    name: "Hampi Boulder Temples",
+    state: "Karnataka",
+    match: "96% AI Match",
+    price: "₹8,900 • 3 Days",
+    tag: "UNESCO Stone Heritage",
+    image: IMG_HOST + "/photo-1600100397608-f010f423b971?auto=format&fit=crop&w=900&q=80",
+  },
+  {
+    id: "darjeeling",
+    name: "Darjeeling Toy Train & Tea",
+    state: "West Bengal",
+    match: "95% AI Match",
+    price: "₹11,400 • 4 Days",
+    tag: "Kanchenjunga Sunrise",
+    image: IMG_HOST + "/photo-1544735716-392fe2489ffa?auto=format&fit=crop&w=900&q=80",
   },
 ];
 
-// Preload hero images once into browser cache for smooth 0ms transitions
+const HERO_FALLBACK_POSTER =
+  IMG_HOST + "/photo-1469474968028-56623f02e42e?auto=format&fit=crop&w=1600&q=80";
+
+const CTA_BG_PHOTO =
+  IMG_HOST + "/photo-1501785888041-af3ef285b470?auto=format&fit=crop&w=1600&q=80";
+
 if (typeof window !== "undefined") {
   HERO_SHOWCASE.forEach((item) => {
     const img = new Image();
@@ -66,6 +74,17 @@ if (typeof window !== "undefined") {
 }
 
 const QUICK_SEARCH_CHIPS = ["Manali", "Jaipur", "Goa", "Leh Ladakh", "Munnar"];
+
+const MARQUEE_ROUTES = [
+  "Kashmir Alpine Meadows",
+  "Andaman Coral Lagoons",
+  "Hampi UNESCO Monoliths",
+  "Darjeeling Himalayan Rail",
+  "Kerala Emerald Backwaters",
+  "Rishikesh Ganga Rapids",
+  "Udaipur Lake Palaces",
+  "Kaziranga Rhino Safari",
+];
 
 const stats = [
   { value: "20+", label: "Indian Destinations" },
@@ -77,16 +96,19 @@ const stats = [
 const features = [
   {
     icon: FiCompass,
+    badge: "Vetted Routes",
     title: "Curated Indian tours",
     text: "Hand-picked packages across Himalayan valleys, royal Rajasthan forts, coastal Goa, and Kerala backwaters.",
   },
   {
     icon: FiCpu,
+    badge: "Instant Engine",
     title: "Zero-latency AI planner",
     text: "Get weighted destination matches, INR budgets, day-wise itineraries, and weather-smart packing lists instantly.",
   },
   {
     icon: FiShield,
+    badge: "100% Clear INR",
     title: "Transparent booking",
     text: "Clear per-person pricing in INR, flexible cancellations, and a personal dashboard for every journey.",
   },
@@ -98,6 +120,7 @@ const Home = () => {
   const [tours, setTours] = useState([]);
   const [loading, setLoading] = useState(true);
   const [activeSlide, setActiveSlide] = useState(0);
+  const [videoFailed, setVideoFailed] = useState(false);
 
   useEffect(() => {
     const load = async () => {
@@ -127,26 +150,35 @@ const Home = () => {
   const currentCard = HERO_SHOWCASE[activeSlide];
 
   return (
-    <div>
-      {/* Cinematic Ken Burns Motion Hero */}
-      <section className="relative overflow-hidden bg-ocean-gradient min-h-[82vh] flex items-center">
-        {/* Continuous Slow-Zoom & Pan Scenic Backdrop */}
+    <div className="relative overflow-x-hidden">
+      <AmbientTravelDecor />
+
+      {/* Live Video + Interactive Floating Showcase Hero */}
+      <section className="relative overflow-hidden bg-ocean-gradient min-h-[82vh] flex items-center z-10">
+        {/* Live Background Video with Automatic Ken Burns Image Fallback */}
         <div className="absolute inset-0 overflow-hidden">
-          <AnimatePresence mode="sync">
+          {!videoFailed ? (
+            <video
+              autoPlay
+              muted
+              loop
+              playsInline
+              poster={HERO_FALLBACK_POSTER}
+              onError={() => setVideoFailed(true)}
+              className="w-full h-full object-cover opacity-35 scale-105"
+            >
+              <source src={HERO_VIDEOS[0]} type="video/mp4" />
+              <source src={HERO_VIDEOS[1]} type="video/mp4" />
+            </video>
+          ) : (
             <motion.img
-              key={currentCard.id + "-bg"}
-              src={currentCard.backdrop}
+              src={HERO_FALLBACK_POSTER}
               alt=""
-              initial={{ opacity: 0, scale: 1.02 }}
-              animate={{ opacity: 0.34, scale: 1.12 }}
-              exit={{ opacity: 0 }}
-              transition={{
-                opacity: { duration: 1.4, ease: "easeInOut" },
-                scale: { duration: 7, ease: "linear" },
-              }}
-              className="absolute inset-0 w-full h-full object-cover"
+              animate={{ scale: [1.02, 1.12, 1.02] }}
+              transition={{ duration: 14, repeat: Infinity, ease: "easeInOut" }}
+              className="w-full h-full object-cover opacity-35"
             />
-          </AnimatePresence>
+          )}
           <div className="absolute inset-0 bg-gradient-to-r from-ink/85 via-ink/60 to-ink/40" />
         </div>
 
@@ -163,7 +195,6 @@ const Home = () => {
         />
 
         <div className="container-app relative z-10 py-14 lg:py-16 grid lg:grid-cols-[1.1fr_0.9fr] gap-10 items-center">
-          {/* Left Column: Headline + Search + Quick Chips + Stats */}
           <motion.div
             initial={{ opacity: 0, y: 18 }}
             animate={{ opacity: 1, y: 0 }}
@@ -184,7 +215,6 @@ const Home = () => {
 
             <HeroSearchBar />
 
-            {/* Quick-Search Destination Pills */}
             <div className="flex flex-wrap items-center gap-2 mt-4">
               <span className="text-xs text-white/50 font-medium">Trending:</span>
               {QUICK_SEARCH_CHIPS.map((place) => (
@@ -198,7 +228,6 @@ const Home = () => {
               ))}
             </div>
 
-            {/* Stats Row */}
             <div className="grid grid-cols-4 gap-4 sm:gap-8 mt-8 pt-6 border-t border-white/10 max-w-lg">
               {stats.map((s) => (
                 <div key={s.label}>
@@ -231,12 +260,10 @@ const Home = () => {
                 </AnimatePresence>
                 <div className="absolute inset-0 bg-gradient-to-t from-ink/85 via-ink/15 to-transparent" />
 
-                {/* Top-Right Live Tag */}
                 <div className="absolute top-4 right-4 px-3 py-1.5 rounded-full bg-black/45 backdrop-blur-md text-white text-xs font-semibold flex items-center gap-1.5 border border-white/15">
                   <FiPlay size={11} className="text-coral-400" /> {currentCard.tag}
                 </div>
 
-                {/* Bottom Card Info */}
                 <div className="absolute bottom-5 left-5 right-5 text-white">
                   <p className="text-xs uppercase tracking-wider text-coral-300 font-semibold">
                     {currentCard.state}, India
@@ -250,7 +277,6 @@ const Home = () => {
                 </div>
               </div>
 
-              {/* Floating AI Match Card */}
               <motion.div
                 key={currentCard.id + "-badge"}
                 initial={{ opacity: 0, x: -16 }}
@@ -270,7 +296,6 @@ const Home = () => {
                 <p className="text-[11px] text-ink/50 mt-0.5">Personalized itinerary ready</p>
               </motion.div>
 
-              {/* Interactive Slide Selector Pills */}
               <div className="flex items-center justify-center gap-2 mt-4">
                 {HERO_SHOWCASE.map((item, idx) => (
                   <button
@@ -292,8 +317,24 @@ const Home = () => {
         </div>
       </section>
 
-      {/* Features */}
-      <section className="container-app py-16">
+      {/* Smooth Continuous Indian Circuits Ticker Strip */}
+      <div className="bg-ink text-white/85 py-3 overflow-hidden border-y border-white/10 relative z-10">
+        <motion.div
+          animate={{ x: ["0%", "-50%"] }}
+          transition={{ duration: 28, repeat: Infinity, ease: "linear" }}
+          className="flex items-center gap-8 whitespace-nowrap w-max"
+        >
+          {[...MARQUEE_ROUTES, ...MARQUEE_ROUTES].map((route, idx) => (
+            <span key={idx} className="inline-flex items-center gap-2 text-xs font-semibold tracking-wide">
+              <span className="w-1.5 h-1.5 rounded-full bg-coral-400" />
+              {route}
+            </span>
+          ))}
+        </motion.div>
+      </div>
+
+      {/* Features with Animated Accent Top-Bar & Floating Icon Glow */}
+      <section className="container-app py-16 relative z-10">
         <div className="text-center max-w-2xl mx-auto mb-10">
           <span className="section-eyebrow justify-center">Why VoyageAI</span>
           <h2 className="text-3xl sm:text-4xl font-display font-bold mt-2 text-balance">
@@ -304,16 +345,23 @@ const Home = () => {
           {features.map((f, i) => (
             <motion.div
               key={f.title}
-              initial={{ opacity: 0, y: 16 }}
+              initial={{ opacity: 0, y: 20 }}
               whileInView={{ opacity: 1, y: 0 }}
+              whileHover={{ y: -6 }}
               viewport={{ once: true }}
-              transition={{ delay: i * 0.1 }}
-              className="card p-7 hover:-translate-y-1 transition-transform duration-200"
+              transition={{ duration: 0.35, delay: i * 0.1 }}
+              className="card p-7 relative overflow-hidden group border border-ink/5 hover:border-coral-500/30 transition-colors"
             >
-              <div className="w-12 h-12 rounded-xl bg-coral-50 text-coral-600 flex items-center justify-center mb-4">
-                <f.icon size={22} />
+              <div className="absolute top-0 left-0 right-0 h-1 bg-sunset-gradient scale-x-0 group-hover:scale-x-100 transition-transform duration-300 origin-left" />
+              <div className="flex items-center justify-between mb-4">
+                <div className="w-12 h-12 rounded-2xl bg-coral-50 text-coral-600 group-hover:bg-coral-500 group-hover:text-white flex items-center justify-center transition-colors duration-300">
+                  <f.icon size={22} />
+                </div>
+                <span className="text-[11px] font-bold uppercase tracking-wider text-ink/40 bg-sand-100 px-2.5 py-1 rounded-full">
+                  {f.badge}
+                </span>
               </div>
-              <h3 className="font-display font-semibold text-xl mb-2">{f.title}</h3>
+              <h3 className="font-display font-semibold text-xl mb-2 text-ink">{f.title}</h3>
               <p className="text-ink/55 text-sm leading-relaxed">{f.text}</p>
             </motion.div>
           ))}
@@ -321,9 +369,14 @@ const Home = () => {
       </section>
 
       {/* Featured destinations */}
-      <section className="bg-sand-100/60 py-16">
+      <section className="bg-sand-100/75 backdrop-blur-[2px] py-16 relative z-10">
         <div className="container-app">
-          <div className="flex items-end justify-between mb-8 flex-wrap gap-4">
+          <motion.div
+            initial={{ opacity: 0, y: 14 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            className="flex items-end justify-between mb-8 flex-wrap gap-4"
+          >
             <div>
               <span className="section-eyebrow"><FiMapPin /> Trending now</span>
               <h2 className="text-3xl sm:text-4xl font-display font-bold mt-2">Featured destinations</h2>
@@ -331,14 +384,22 @@ const Home = () => {
             <Link to="/destinations" className="btn-outline">
               View all <FiArrowRight />
             </Link>
-          </div>
+          </motion.div>
 
           {loading ? (
             <Loader />
           ) : (
             <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
-              {destinations.map((d) => (
-                <DestinationCard key={d._id} destination={d} />
+              {destinations.map((d, idx) => (
+                <motion.div
+                  key={d._id}
+                  initial={{ opacity: 0, y: 18 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true }}
+                  transition={{ delay: idx * 0.08 }}
+                >
+                  <DestinationCard destination={d} />
+                </motion.div>
               ))}
             </div>
           )}
@@ -346,8 +407,13 @@ const Home = () => {
       </section>
 
       {/* Featured tours */}
-      <section className="container-app py-16">
-        <div className="flex items-end justify-between mb-8 flex-wrap gap-4">
+      <section className="container-app py-16 relative z-10">
+        <motion.div
+          initial={{ opacity: 0, y: 14 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true }}
+          className="flex items-end justify-between mb-8 flex-wrap gap-4"
+        >
           <div>
             <span className="section-eyebrow">Best sellers</span>
             <h2 className="text-3xl sm:text-4xl font-display font-bold mt-2">Popular tour packages</h2>
@@ -355,36 +421,72 @@ const Home = () => {
           <Link to="/packages" className="btn-outline">
             View all <FiArrowRight />
           </Link>
-        </div>
+        </motion.div>
 
         {loading ? (
           <Loader />
         ) : (
           <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
-            {tours.map((t) => (
-              <TourCard key={t._id} tour={t} />
+            {tours.map((t, idx) => (
+              <motion.div
+                key={t._id}
+                initial={{ opacity: 0, y: 18 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                transition={{ delay: idx * 0.08 }}
+              >
+                <TourCard tour={t} />
+              </motion.div>
             ))}
           </div>
         )}
       </section>
 
-      {/* AI Planner CTA */}
-      <section className="container-app pb-16">
-        <div className="relative rounded-xl2 overflow-hidden bg-sunset-gradient p-10 lg:p-14 text-center">
-          <div className="absolute inset-0 bg-glass-shine" />
-          <div className="relative">
-            <FiStar className="mx-auto text-white mb-3" size={34} />
+      {/* Animated AI Planner CTA with Scenic Parallax Backdrop */}
+      <section className="container-app pb-16 relative z-10">
+        <motion.div
+          initial={{ opacity: 0, scale: 0.97 }}
+          whileInView={{ opacity: 1, scale: 1 }}
+          viewport={{ once: true }}
+          className="relative rounded-3xl overflow-hidden bg-ocean-gradient p-10 lg:p-14 text-center shadow-xl"
+        >
+          <img
+            src={CTA_BG_PHOTO}
+            alt=""
+            className="absolute inset-0 w-full h-full object-cover opacity-25 mix-blend-luminosity pointer-events-none"
+          />
+          <div className="absolute inset-0 bg-gradient-to-r from-ink/80 via-ocean-900/75 to-coral-900/70 pointer-events-none" />
+
+          <motion.div
+            animate={{ rotate: 360 }}
+            transition={{ duration: 28, repeat: Infinity, ease: "linear" }}
+            className="absolute -top-20 -left-20 w-64 h-64 rounded-full border-2 border-dashed border-white/25 pointer-events-none"
+          />
+          <motion.div
+            animate={{ rotate: -360 }}
+            transition={{ duration: 34, repeat: Infinity, ease: "linear" }}
+            className="absolute -bottom-24 -right-20 w-72 h-72 rounded-full border-2 border-dashed border-white/20 pointer-events-none"
+          />
+
+          <div className="relative z-10">
+            <motion.div
+              animate={{ y: [0, -5, 0] }}
+              transition={{ duration: 3, repeat: Infinity, ease: "easeInOut" }}
+              className="w-14 h-14 rounded-2xl bg-coral-500/90 backdrop-blur-md flex items-center justify-center mx-auto mb-4 shadow-glow"
+            >
+              <FiStar className="text-white" size={28} />
+            </motion.div>
             <h2 className="text-3xl sm:text-4xl font-display font-bold text-white mb-3 max-w-xl mx-auto text-balance">
               Not sure where to go? Let AI plan it for you.
             </h2>
             <p className="text-white/85 mb-7 max-w-lg mx-auto text-sm sm:text-base">
               Get personalized Indian destination picks, INR budget estimates, and a day-by-day itinerary in seconds.
             </p>
-            <Link to="/ai-planner" className="btn bg-white text-coral-600 hover:bg-white/90 hover:-translate-y-0.5">
+            <Link to="/ai-planner" className="btn bg-coral-500 text-white hover:bg-coral-600 hover:-translate-y-0.5 shadow-lg border-0">
               Try AI Planner <FiArrowRight />
             </Link>
           </div>
-        </div>
+        </motion.div>
       </section>
     </div>
   );
