@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link, Navigate } from "react-router-dom";
 import toast from "react-hot-toast";
-import { FiTag, FiCopy, FiArrowRight, FiStar, FiUsers, FiCalendar } from "react-icons/fi";
+import { FiCopy, FiArrowRight, FiStar, FiUsers, FiCalendar } from "react-icons/fi";
 import { useSeasonalTheme } from "../context/SeasonalThemeContext";
 import * as tourService from "../services/tourService";
 import * as destinationService from "../services/destinationService";
@@ -94,7 +94,7 @@ const Offers = () => {
       {activeOffers.length > 0 && (
         <div className="relative z-10">
           <div className="flex items-center gap-2 mb-5">
-            <FiTag style={{ color: "var(--theme-primary)" }} size={20} />
+            <FiStar style={{ color: "var(--theme-primary)" }} size={20} />
             <h2 className="font-display font-bold text-2xl text-ink">
               Live Promotional Offers &amp; Group Discounts
             </h2>
