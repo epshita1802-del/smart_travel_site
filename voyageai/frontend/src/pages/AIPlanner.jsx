@@ -3,11 +3,13 @@ import { motion, AnimatePresence } from "framer-motion";
 import toast from "react-hot-toast";
 import {
   FiCompass, FiCalendar, FiPackage, FiInfo, FiMapPin, FiLoader, FiSend,
-  FiCheckCircle, FiCopy, FiBookmark, FiTrash2, FiBriefcase,
+  FiCheckCircle, FiCopy, FiBookmark, FiTrash2, FiBriefcase, FiHeart,
 } from "react-icons/fi";
 import useDocumentTitle from "../hooks/useDocumentTitle";
+import { useAuth } from "../context/AuthContext";
 import * as aiService from "../services/aiService";
 import * as tourService from "../services/tourService";
+import * as userService from "../services/userService";
 import { getErrorMessage } from "../services/api";
 import AmbientTravelDecor from "../components/AmbientTravelDecor";
 import TourCard from "../components/TourCard";
@@ -51,10 +53,12 @@ const STORAGE_KEY = "voyageai_saved_trips";
 
 const AIPlanner = () => {
   useDocumentTitle("AI Planner");
+  const { isAuthenticated } = useAuth();
   const [activeTool, setActiveTool] = useState("destination");
   const [loading, setLoading] = useState(false);
   const [result, setResult] = useState(null);
   const [relatedTours, setRelatedTours] = useState([]);
+  const [favoriteTours, setFavoriteTours] = useState([]);
   const [savedTrips, setSavedTrips] = useState(() => {
     try {
       return JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
@@ -73,6 +77,20 @@ const AIPlanner = () => {
   useEffect(() => {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(savedTrips));
   }, [savedTrips]);
+
+  useEffect(() => {
+    if (!isAuthenticated) return;
+    const loadSavedTours = async () => {
+      try {
+        const res = await userService.getFavorites();
+        const list = Array.isArray(res) ? res : res?.data || [];
+        setFavoriteTours(list);
+      } catch {
+        setFavoriteTours([]);
+      }
+    };
+    loadSavedTours();
+  }, [isAuthenticated]);
 
   const switchTool = (id) => {
     setActiveTool(id);
@@ -119,24 +137,29 @@ const AIPlanner = () => {
   const handleSaveTrip = () => {
     if (!result) return;
     let title = "Custom Indian Trip";
+    let destinationName = "";
     if (activeTool === "destination" && result.recommendations?.[0]) {
-      title = `Top Match: ${result.recommendations[0].destination}`;
+      destinationName = result.recommendations[0].destination;
+      title = `Top Match: ${destinationName}`;
     } else if (result.destination) {
-      title = `${result.destination} (${result.days?.length ? `${result.days.length} Days` : activeTool})`;
+      destinationName = result.destination;
+      title = `${destinationName} (${result.days?.length ? `${result.days.length} Days` : activeTool})`;
     } else if (packingForm.destination) {
-      title = `${packingForm.destination} Packing List`;
+      destinationName = packingForm.destination;
+      title = `${destinationName} Packing List`;
     }
 
     const newEntry = {
       id: Date.now(),
       tool: activeTool,
       title,
+      destination: destinationName || title,
       savedAt: new Date().toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" }),
       data: result,
     };
 
     setSavedTrips((prev) => [newEntry, ...prev]);
-    toast.success("Trip saved to My AI Trips!");
+    toast.success("Trip saved! You can reuse it anytime.");
   };
 
   const handleDeleteSaved = (id) => {
@@ -148,7 +171,32 @@ const AIPlanner = () => {
     setActiveTool(entry.tool);
     setResult(entry.data);
     setShowSavedDrawer(false);
-    fetchRelatedPackages(entry.tool, entry.data, { destination: entry.title });
+    fetchRelatedPackages(entry.tool, entry.data, { destination: entry.destination || entry.title });
+  };
+
+  const handlePlanFromSavedTour = (tour) => {
+    const destName = tour.destination?.name || tour.title?.split(" ")[0] || "Manali";
+    const days = String(tour.duration || 3);
+    setShowSavedDrawer(false);
+
+    if (activeTool === "packing") {
+      const payload = { destination: destName, season: "All Season", tripLengthDays: days, activities: tour.category || "sightseeing" };
+      setPackingForm(payload);
+      runTool(aiService.getPackingChecklist, payload, "packing");
+    } else if (activeTool === "tips") {
+      const payload = { destination: destName };
+      setTipsForm(payload);
+      runTool(aiService.getTravelTips, payload, "tips");
+    } else if (activeTool === "attractions") {
+      const payload = { destination: destName };
+      setAttractionsForm(payload);
+      runTool(aiService.getNearbyAttractions, payload, "attractions");
+    } else {
+      setActiveTool("itinerary");
+      const payload = { destination: destName, tripLengthDays: days, interests: tour.category || "sightseeing, culture", pace: "moderate" };
+      setItineraryForm(payload);
+      runTool(aiService.getItinerary, payload, "itinerary");
+    }
   };
 
   const copyChecklist = () => {
@@ -160,21 +208,25 @@ const AIPlanner = () => {
     toast.success("Packing checklist copied!");
   };
 
+  const totalSavedCount = savedTrips.length + favoriteTours.length;
+
   return (
     <div className="min-h-screen relative">
       <AmbientTravelDecor />
 
-      <div className="bg-ocean-gradient py-10 relative z-10">
-        <div className="container-app text-center text-white">
-          <span className="section-eyebrow text-coral-300 justify-center mb-2">Smart Indian Travel Engine</span>
-          <h1 className="text-3xl sm:text-4xl font-display font-bold mb-2">Plan your perfect Indian trip with AI</h1>
-          <p className="text-white/75 text-sm max-w-xl mx-auto">
-            Weighted destination matching, day-wise itineraries, smart packing lists, and matching tour packages — instantly.
+      <div className="container-app pt-8 pb-2 relative z-10">
+        <div>
+          <span className="section-eyebrow">Smart Indian Travel Engine</span>
+          <h1 className="text-3xl sm:text-4xl font-display font-bold mt-1.5 text-ink">
+            Plan your perfect Indian trip with AI
+          </h1>
+          <p className="text-ink/55 text-sm mt-1 max-w-2xl">
+            Weighted destination matching, day-wise itineraries, smart packing lists, and matching tour packages — generated instantly.
           </p>
         </div>
       </div>
 
-      <div className="container-app py-8 relative z-10">
+      <div className="container-app py-6 relative z-10">
         <div className="flex flex-wrap items-center justify-between gap-3 mb-6">
           <div className="flex gap-2 overflow-x-auto scrollbar-hide pb-1">
             {tools.map((t) => (
@@ -196,51 +248,85 @@ const AIPlanner = () => {
             className="inline-flex items-center gap-2 px-4 py-2.5 rounded-full text-xs font-semibold bg-white border border-ink/10 text-ink hover:border-coral-500 transition-colors"
           >
             <FiBookmark className="text-coral-500" />
-            <span>Saved AI Trips ({savedTrips.length})</span>
+            <span>Saved Trips & Tours ({totalSavedCount})</span>
           </button>
         </div>
 
-        {/* Saved Trips Collapsible Panel */}
         {showSavedDrawer && (
-          <div className="card p-5 mb-6 border border-coral-500/20">
-            <div className="flex items-center justify-between mb-3">
-              <h3 className="font-display font-bold text-base text-ink">Your Saved AI Plans</h3>
+          <div className="card p-5 mb-6 border border-coral-500/20 space-y-5">
+            <div className="flex items-center justify-between">
+              <h3 className="font-display font-bold text-base text-ink">Select a Saved Trip or Favorite Tour</h3>
               <button onClick={() => setShowSavedDrawer(false)} className="text-xs text-ink/50 hover:text-ink">
                 Close
               </button>
             </div>
-            {savedTrips.length === 0 ? (
-              <p className="text-xs text-ink/50">No saved trips yet. Generate any plan below and click "Save Trip".</p>
+
+            {totalSavedCount === 0 ? (
+              <p className="text-xs text-ink/50">
+                No saved trips or favorite tours yet. Generate any AI plan and click "Save Trip", or heart any tour package!
+              </p>
             ) : (
-              <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
-                {savedTrips.map((item) => (
-                  <div key={item.id} className="p-3.5 rounded-xl bg-sand-50 border border-ink/5 flex items-center justify-between gap-2">
-                    <button
-                      type="button"
-                      onClick={() => handleLoadSaved(item)}
-                      className="text-left flex-1 min-w-0"
-                    >
-                      <p className="text-xs font-bold text-ink truncate hover:text-coral-600">{item.title}</p>
-                      <p className="text-[11px] text-ink/45 capitalize">{item.tool} • {item.savedAt}</p>
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => handleDeleteSaved(item.id)}
-                      className="text-ink/35 hover:text-red-500 p-1"
-                      aria-label="Delete saved trip"
-                    >
-                      <FiTrash2 size={14} />
-                    </button>
+              <>
+                {savedTrips.length > 0 && (
+                  <div>
+                    <p className="text-[11px] font-semibold uppercase tracking-wider text-ink/45 mb-2">
+                      Saved AI Plans (Click to View)
+                    </p>
+                    <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                      {savedTrips.map((item) => (
+                        <div key={item.id} className="p-3.5 rounded-xl bg-sand-50 border border-ink/5 flex items-center justify-between gap-2">
+                          <button
+                            type="button"
+                            onClick={() => handleLoadSaved(item)}
+                            className="text-left flex-1 min-w-0"
+                          >
+                            <p className="text-xs font-bold text-ink truncate hover:text-coral-600">{item.title}</p>
+                            <p className="text-[11px] text-ink/45 capitalize">{item.tool} • {item.savedAt}</p>
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => handleDeleteSaved(item.id)}
+                            className="text-ink/35 hover:text-red-500 p-1"
+                            aria-label="Delete saved trip"
+                          >
+                            <FiTrash2 size={14} />
+                          </button>
+                        </div>
+                      ))}
+                    </div>
                   </div>
-                ))}
-              </div>
+                )}
+
+                {favoriteTours.length > 0 && (
+                  <div>
+                    <p className="text-[11px] font-semibold uppercase tracking-wider text-ink/45 mb-2">
+                      Your Saved Tours (Click to Generate AI Plan)
+                    </p>
+                    <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                      {favoriteTours.map((tour) => (
+                        <button
+                          key={tour._id}
+                          type="button"
+                          onClick={() => handlePlanFromSavedTour(tour)}
+                          className="p-3.5 rounded-xl bg-ocean-50/50 border border-ocean-700/10 hover:border-coral-500 text-left flex items-center gap-2.5 transition-colors"
+                        >
+                          <FiHeart className="text-coral-500 fill-coral-500 shrink-0" size={14} />
+                          <div className="min-w-0">
+                            <p className="text-xs font-bold text-ink truncate">{tour.title}</p>
+                            <p className="text-[11px] text-ink/50">{tour.duration} days • ₹{tour.discountPrice || tour.price}</p>
+                          </div>
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                )}
+              </>
             )}
           </div>
         )}
 
         <div className="grid lg:grid-cols-[380px_1fr] gap-6 items-start">
           <div className="card p-6">
-            {/* Quick-Fill Sample Chips */}
             <div className="mb-4 pb-3 border-b border-ink/5">
               <p className="text-[11px] font-semibold uppercase tracking-wider text-ink/40 mb-2">
                 Quick Sample Fill
@@ -418,7 +504,7 @@ const AIPlanner = () => {
                     </div>
                     <h3 className="font-display font-bold text-lg text-ink">Ready to Plan Your Indian Journey</h3>
                     <p className="text-ink/50 text-sm mt-1.5">
-                      Click any <span className="font-semibold text-coral-600">✨ Quick Sample Fill</span> chip on the left for instant results, or enter your own preferences.
+                      Click any <span className="font-semibold text-coral-600">✨ Quick Sample Fill</span> chip on the left or pick from <span className="font-semibold text-ink">Saved Trips & Tours</span> above.
                     </p>
                     <div className="grid grid-cols-3 gap-3 w-full mt-6 pt-6 border-t border-ink/5 text-left">
                       <div className="p-3 rounded-xl bg-sand-50">
@@ -426,8 +512,8 @@ const AIPlanner = () => {
                         <p className="text-[11px] text-ink/50 mt-0.5">Matches interests, season & INR budget</p>
                       </div>
                       <div className="p-3 rounded-xl bg-sand-50">
-                        <p className="text-xs font-bold text-ink">Day-by-Day</p>
-                        <p className="text-[11px] text-ink/50 mt-0.5">Morning, afternoon & evening plans</p>
+                        <p className="text-xs font-bold text-ink">Saved Trips</p>
+                        <p className="text-[11px] text-ink/50 mt-0.5">Save AI plans or plan from favorite tours</p>
                       </div>
                       <div className="p-3 rounded-xl bg-sand-50">
                         <p className="text-xs font-bold text-ink">Bookable Tours</p>
@@ -440,7 +526,6 @@ const AIPlanner = () => {
 
               {!loading && result && (
                 <motion.div key="result-wrapper" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="space-y-6">
-                  {/* Action Bar: Save Trip + Copy */}
                   <div className="card p-3.5 flex flex-wrap items-center justify-between gap-3">
                     <span className="text-xs font-semibold text-ink/60">
                       ✨ AI Plan Generated • Ready to save or book
@@ -550,7 +635,6 @@ const AIPlanner = () => {
                     </div>
                   )}
 
-                  {/* Matching Bookable Tour Packages Section */}
                   {relatedTours.length > 0 && (
                     <div className="pt-4 border-t border-ink/10">
                       <div className="flex items-center gap-2 mb-4">
