@@ -5,6 +5,7 @@ import { useSeasonalTheme } from "../../../context/SeasonalThemeContext";
 
 const tabs = [
   { to: "/dashboard/admin", label: "Overview", end: true },
+  { to: "/dashboard/admin/offers", label: "Themes & Offers" },
   { to: "/dashboard/admin/users", label: "Users" },
   { to: "/dashboard/admin/destinations", label: "Destinations" },
   { to: "/dashboard/admin/tours", label: "Tours" },
@@ -15,28 +16,32 @@ const tabs = [
 
 const AdminLayout = () => {
   const { user } = useAuth();
-  const { currentTheme, isFestive } = useSeasonalTheme();
+  const { currentTheme } = useSeasonalTheme();
   const isDemoAdmin = user?.email?.toLowerCase() === "admin@voyageai.com";
 
   return (
     <div className="space-y-6">
-      <div className="card p-5 sm:p-6 bg-ocean-gradient text-white flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div
+        style={{ background: currentTheme.colors.bannerBg }}
+        className="card p-5 sm:p-6 text-white flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-0"
+      >
         <div>
           <div className="flex flex-wrap items-center gap-2 mb-1.5">
             <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider bg-white/15 px-3 py-0.5 rounded-full">
-              <FiShield size={12} /> {isDemoAdmin ? "Demo Admin (Safe Read-Only)" : "Super Admin (Full Access)"}
+              <FiShield size={12} />{" "}
+              {isDemoAdmin ? "Demo Admin (Safe Read-Only)" : "Super Admin (Full Access)"}
             </span>
-            {isFestive && (
-              <span className="inline-flex items-center gap-1 text-[11px] font-bold bg-coral-500 text-white px-3 py-0.5 rounded-full">
-                <FiStar size={11} /> {currentTheme.name} Active
+            {currentTheme.isFestive && (
+              <span className="inline-flex items-center gap-1 text-[11px] font-bold bg-white/20 text-white px-3 py-0.5 rounded-full">
+                <FiStar size={11} /> {currentTheme.name}
               </span>
             )}
           </div>
           <h1 className="text-2xl sm:text-3xl font-display font-bold">Admin Control Center</h1>
-          <p className="text-white/75 text-xs sm:text-sm mt-0.5">
+          <p className="text-white/80 text-xs sm:text-sm mt-0.5">
             {isDemoAdmin
-              ? "Previewing live platform analytics & seasonal themes. Database deletions are protected."
-              : "Manage users, Indian tours, destinations, bookings, reviews, and seasonal themes."}
+              ? "Previewing live platform analytics & 28 seasonal themes. Database deletions are protected."
+              : "Manage users, Indian tours, destinations, bookings, offers, and 28 seasonal themes."}
           </p>
         </div>
       </div>
