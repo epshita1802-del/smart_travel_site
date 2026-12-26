@@ -61,7 +61,6 @@ const AdminOverview = () => {
 
   return (
     <div className="space-y-7">
-      {/* Quick Banner Linking to the 28-Theme Studio & Offers Manager */}
       <div className="card p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 border border-ink/5">
         <div>
           <div className="flex flex-wrap items-center gap-2">
@@ -83,7 +82,6 @@ const AdminOverview = () => {
         </Link>
       </div>
 
-      {/* 6 Analytics Cards */}
       <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
         {cards.map((c) => (
           <Link
