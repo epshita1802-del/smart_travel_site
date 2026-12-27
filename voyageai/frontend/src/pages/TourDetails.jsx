@@ -115,40 +115,38 @@ const TourDetails = () => {
     <div className="relative z-10 container-app py-8 space-y-6">
       <Link
         to="/packages"
-        className="inline-flex items-center gap-2 text-sm font-semibold text-ink/75 hover:text-ink bg-white/95 backdrop-blur-md px-4 py-2 rounded-full shadow-sm border border-ink/10"
+        className="inline-flex items-center gap-2 text-sm font-semibold text-ink/80 hover:text-ink bg-white/95 backdrop-blur-md px-4 py-2 rounded-full shadow-sm border border-ink/10"
       >
         <FiArrowLeft size={15} /> Back to Packages
       </Link>
 
       <div className="grid lg:grid-cols-3 gap-8 items-start">
-        {/* Left Column: Compact Framed Image + Dedicated White Details Box Underneath */}
-        <div className="lg:col-span-2 space-y-6">
-          {/* 1. Compact Framed Picture */}
-          <div className="card bg-white/95 backdrop-blur-md p-3 sm:p-4 shadow-xl border border-ink/10">
-            <div className="relative h-[220px] sm:h-[290px] w-full rounded-2xl overflow-hidden">
-              <img
-                src={heroImg}
-                alt={tour.title}
-                onError={(e) => {
-                  e.currentTarget.onerror = null;
-                  e.currentTarget.src = DEFAULT_TRAVEL_IMAGE;
-                }}
-                className="w-full h-full object-cover"
-              />
-              {offer && (
-                <span
-                  style={{ backgroundColor: "var(--theme-primary)" }}
-                  className="absolute top-3.5 right-3.5 inline-flex items-center gap-1.5 text-white text-xs font-bold px-3.5 py-1.5 rounded-full shadow-lg"
-                >
-                  <FiStar size={12} /> {offer.label} ({offer.code})
-                </span>
-              )}
-            </div>
+        {/* Unified Single Card: Compact Picture on Top + Title, Rating & Full Details Directly Attached Below */}
+        <div className="lg:col-span-2 card bg-white/95 backdrop-blur-md overflow-hidden shadow-xl border border-ink/10">
+          {/* Compact Top Image Banner */}
+          <div className="relative h-[220px] sm:h-[270px] w-full overflow-hidden">
+            <img
+              src={heroImg}
+              alt={tour.title}
+              onError={(e) => {
+                e.currentTarget.onerror = null;
+                e.currentTarget.src = DEFAULT_TRAVEL_IMAGE;
+              }}
+              className="w-full h-full object-cover"
+            />
+            {offer && (
+              <span
+                style={{ backgroundColor: "var(--theme-primary)" }}
+                className="absolute top-4 right-4 inline-flex items-center gap-1.5 text-white text-xs font-bold px-3.5 py-1.5 rounded-full shadow-lg"
+              >
+                <FiStar size={12} /> {offer.label} ({offer.code})
+              </span>
+            )}
           </div>
 
-          {/* 2. Dedicated Info Div Underneath the Picture */}
-          <div className="card bg-white/95 backdrop-blur-md p-6 sm:p-8 shadow-xl border border-ink/10">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-ink/10 mb-6">
+          {/* Attached Title, Location, Rating & Details Section */}
+          <div className="p-6 sm:p-8">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-ink/10 mb-5">
               <div>
                 <p className="flex items-center gap-1.5 text-ink/60 text-xs sm:text-sm font-semibold mb-1">
                   <FiMapPin className="text-coral-500" /> {tour.destination?.name},{" "}
@@ -164,7 +162,7 @@ const TourDetails = () => {
               </div>
             </div>
 
-            <div className="flex flex-wrap items-center gap-5 pb-6 border-b border-ink/10 mb-6">
+            <div className="flex flex-wrap items-center gap-5 pb-5 border-b border-ink/10 mb-6">
               <div className="flex items-center gap-2 text-sm font-medium text-ink">
                 <FiClock className="text-coral-500" /> {tour.duration} days
               </div>
@@ -177,7 +175,7 @@ const TourDetails = () => {
               <span className="badge bg-ocean-50 text-ocean-800 capitalize">{tour.category}</span>
             </div>
 
-            <div className="flex gap-2 mb-8 overflow-x-auto scrollbar-hide">
+            <div className="flex gap-2 mb-6 overflow-x-auto scrollbar-hide">
               {tabs.map((t) => (
                 <button
                   key={t.id}
