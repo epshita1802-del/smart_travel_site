@@ -112,7 +112,7 @@ export const createBooking = asyncHandler(async (req, res) => {
   }
 
   const totalPrice = Math.max(0, subtotal - discountAmount);
-  const finalPaymentStatus = paymentStatus === "paid" ? "paid" : "pending";
+  const finalPaymentStatus = paymentStatus === "paid" ? "paid" : "unpaid";
 
   const notes = [
     specialRequests?.trim(),
