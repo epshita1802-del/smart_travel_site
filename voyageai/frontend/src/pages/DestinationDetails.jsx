@@ -53,90 +53,100 @@ const DestinationDetails = () => {
     <div className="relative z-10 container-app py-8 space-y-6">
       <Link
         to="/destinations"
-        className="inline-flex items-center gap-2 text-sm font-semibold text-ink/75 hover:text-ink bg-white/90 backdrop-blur-md px-4 py-2 rounded-full shadow-sm border border-ink/10"
+        className="inline-flex items-center gap-2 text-sm font-semibold text-ink/75 hover:text-ink bg-white/95 backdrop-blur-md px-4 py-2 rounded-full shadow-sm border border-ink/10"
       >
         <FiArrowLeft size={15} /> Back to Destinations
       </Link>
 
-      {/* Compact Framed Hero Picture + Dedicated Info Card Below */}
-      <div className="card bg-white/95 backdrop-blur-md overflow-hidden shadow-xl border border-ink/10">
-        <div className="relative h-[260px] sm:h-[330px] w-full overflow-hidden">
-          <img
-            src={heroImg}
-            alt={destination.name}
-            onError={(e) => {
-              e.currentTarget.onerror = null;
-              e.currentTarget.src = DEFAULT_TRAVEL_IMAGE;
-            }}
-            className="w-full h-full object-cover"
-          />
-          {offer && (
-            <span
-              style={{ backgroundColor: "var(--theme-primary)" }}
-              className="absolute top-4 right-4 inline-flex items-center gap-1.5 text-white text-xs font-bold px-3.5 py-1.5 rounded-full shadow-lg"
-            >
-              <FiStar size={12} /> {offer.label} ({offer.code})
-            </span>
-          )}
-        </div>
-
-        {/* Dedicated Title, Location, Rating & Quick Summary Strip Below Image */}
-        <div className="p-6 sm:p-8 flex flex-col md:flex-row md:items-center justify-between gap-4 border-t border-ink/10">
-          <div>
-            <p className="flex items-center gap-1.5 text-ink/60 text-xs sm:text-sm font-semibold mb-1">
-              <FiMapPin className="text-coral-500" /> {destination.country} · {destination.continent}
-            </p>
-            <h1 className="text-3xl sm:text-4xl font-display font-bold text-ink">
-              {destination.name}
-            </h1>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-3">
-            <div className="inline-flex items-center bg-sand-50 border border-ink/10 px-4 py-2 rounded-full">
-              <RatingStars rating={destination.rating} reviews={destination.numReviews} />
-            </div>
-            <span className="badge bg-ocean-50 text-ocean-800 border border-ocean-100 text-xs font-bold px-3.5 py-2">
-              {tours.length} {tours.length === 1 ? "Tour" : "Tours"} Available
-            </span>
-          </div>
-        </div>
-      </div>
-
-      {/* Full Details & Quick Facts Grid */}
+      {/* Main Content + Quick Facts Sidebar */}
       <div className="grid lg:grid-cols-3 gap-8 items-start">
-        <div className="lg:col-span-2 card bg-white/95 backdrop-blur-md p-6 sm:p-8 shadow-xl border border-ink/10">
-          <h2 className="text-2xl font-display font-bold text-ink mb-4">About {destination.name}</h2>
-          <p className="text-ink/75 leading-relaxed whitespace-pre-line">{destination.description}</p>
+        {/* Left Column: Compact Framed Picture + Dedicated Full-Details Div Underneath */}
+        <div className="lg:col-span-2 space-y-6">
+          {/* 1. Compact Framed Picture (Inset from sides, not edge-to-edge) */}
+          <div className="card bg-white/95 backdrop-blur-md p-3 sm:p-4 shadow-xl border border-ink/10">
+            <div className="relative h-[220px] sm:h-[290px] w-full rounded-2xl overflow-hidden">
+              <img
+                src={heroImg}
+                alt={destination.name}
+                onError={(e) => {
+                  e.currentTarget.onerror = null;
+                  e.currentTarget.src = DEFAULT_TRAVEL_IMAGE;
+                }}
+                className="w-full h-full object-cover"
+              />
+              {offer && (
+                <span
+                  style={{ backgroundColor: "var(--theme-primary)" }}
+                  className="absolute top-3.5 right-3.5 inline-flex items-center gap-1.5 text-white text-xs font-bold px-3.5 py-1.5 rounded-full shadow-lg"
+                >
+                  <FiStar size={12} /> {offer.label} ({offer.code})
+                </span>
+              )}
+            </div>
+          </div>
 
-          {destination.popularAttractions?.length > 0 && (
-            <div className="mt-8 pt-6 border-t border-ink/10">
-              <h3 className="font-display font-semibold text-lg text-ink mb-3">Popular attractions</h3>
-              <div className="flex flex-wrap gap-2">
-                {destination.popularAttractions.map((a) => (
-                  <span key={a} className="badge bg-ocean-50 text-ocean-800 border border-ocean-100">
-                    {a}
-                  </span>
-                ))}
+          {/* 2. Dedicated Info Div Underneath the Picture for All Details */}
+          <div className="card bg-white/95 backdrop-blur-md p-6 sm:p-8 shadow-xl border border-ink/10 space-y-6">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-ink/10">
+              <div>
+                <p className="flex items-center gap-1.5 text-ink/60 text-xs sm:text-sm font-semibold mb-1">
+                  <FiMapPin className="text-coral-500" /> {destination.country} · {destination.continent}
+                </p>
+                <h1 className="text-3xl sm:text-4xl font-display font-bold text-ink">
+                  {destination.name}
+                </h1>
+              </div>
+
+              <div className="inline-flex items-center bg-sand-50 border border-ink/10 px-4 py-2 rounded-full self-start sm:self-center">
+                <RatingStars rating={destination.rating} reviews={destination.numReviews} />
               </div>
             </div>
-          )}
 
-          {destination.tags?.length > 0 && (
-            <div className="mt-6 pt-6 border-t border-ink/10">
-              <h3 className="font-display font-semibold text-lg text-ink mb-3 flex items-center gap-2">
-                <FiStar className="text-coral-500" /> Highlights &amp; Tags
-              </h3>
-              <div className="flex flex-wrap gap-2">
-                {destination.tags.map((t) => (
-                  <span key={t} className="badge bg-coral-50 text-coral-700 capitalize">
-                    {t}
-                  </span>
-                ))}
-              </div>
+            <div>
+              <h2 className="text-xl font-display font-bold text-ink mb-3">
+                About {destination.name}
+              </h2>
+              <p className="text-ink/75 leading-relaxed whitespace-pre-line">
+                {destination.description}
+              </p>
             </div>
-          )}
+
+            {destination.popularAttractions?.length > 0 && (
+              <div className="pt-6 border-t border-ink/10">
+                <h3 className="font-display font-semibold text-lg text-ink mb-3">
+                  Popular attractions
+                </h3>
+                <div className="flex flex-wrap gap-2">
+                  {destination.popularAttractions.map((a) => (
+                    <span
+                      key={a}
+                      className="badge bg-ocean-50 text-ocean-800 border border-ocean-100"
+                    >
+                      {a}
+                    </span>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {destination.tags?.length > 0 && (
+              <div className="pt-6 border-t border-ink/10">
+                <h3 className="font-display font-semibold text-lg text-ink mb-3 flex items-center gap-2">
+                  <FiStar className="text-coral-500" /> Highlights &amp; Tags
+                </h3>
+                <div className="flex flex-wrap gap-2">
+                  {destination.tags.map((t) => (
+                    <span key={t} className="badge bg-coral-50 text-coral-700 capitalize">
+                      {t}
+                    </span>
+                  ))}
+                </div>
+              </div>
+            )}
+          </div>
         </div>
 
+        {/* Right Column: Sticky Quick Facts & Group Savings */}
         <div>
           <div className="card bg-white/95 backdrop-blur-md p-6 sticky top-24 shadow-xl border border-ink/10">
             <h3 className="font-display font-semibold text-lg text-ink mb-4">Quick facts</h3>
@@ -145,11 +155,15 @@ const DestinationDetails = () => {
                 <FiCalendar className="text-coral-500 mt-0.5 shrink-0" />
                 <div>
                   <p className="text-ink/50">Best time to visit</p>
-                  <p className="font-semibold text-ink">{destination.bestTimeToVisit || "Year-round"}</p>
+                  <p className="font-semibold text-ink">
+                    {destination.bestTimeToVisit || "Year-round"}
+                  </p>
                 </div>
               </div>
               <div className="flex items-start gap-3">
-                <span className="text-coral-500 font-bold text-base leading-none mt-0.5 shrink-0">₹</span>
+                <span className="text-coral-500 font-bold text-base leading-none mt-0.5 shrink-0">
+                  ₹
+                </span>
                 <div>
                   <p className="text-ink/50">Average trip budget</p>
                   {offer && discountedBudget < baseBudget ? (
@@ -178,15 +192,21 @@ const DestinationDetails = () => {
                 <div className="grid grid-cols-3 gap-1.5 text-center pt-1">
                   <div className="bg-white rounded-lg p-1.5 border border-ink/5">
                     <p className="text-[10px] text-ink/50">Solo</p>
-                    <p className="font-bold text-ink">{offer.categoryDiscounts?.solo || offer.discountValue}%</p>
+                    <p className="font-bold text-ink">
+                      {offer.categoryDiscounts?.solo || offer.discountValue}%
+                    </p>
                   </div>
                   <div className="bg-white rounded-lg p-1.5 border border-ink/5">
                     <p className="text-[10px] text-ink/50">Couple</p>
-                    <p className="font-bold text-ink">{offer.categoryDiscounts?.couple || offer.discountValue}%</p>
+                    <p className="font-bold text-ink">
+                      {offer.categoryDiscounts?.couple || offer.discountValue}%
+                    </p>
                   </div>
                   <div className="bg-white rounded-lg p-1.5 border border-ink/5">
                     <p className="text-[10px] text-ink/50">Family</p>
-                    <p className="font-bold text-ink">{offer.categoryDiscounts?.family || offer.discountValue}%</p>
+                    <p className="font-bold text-ink">
+                      {offer.categoryDiscounts?.family || offer.discountValue}%
+                    </p>
                   </div>
                 </div>
               </div>
@@ -202,13 +222,17 @@ const DestinationDetails = () => {
         </div>
       </div>
 
+      {/* Available Tours Section */}
       <div id="destination-tours" className="pb-16 scroll-mt-24">
         <div className="card bg-white/95 backdrop-blur-md p-6 sm:p-8 shadow-xl border border-ink/10">
           <h2 className="text-2xl font-display font-bold text-ink mb-6">
             Available Tours in {destination.name} ({tours.length})
           </h2>
           {tours.length === 0 ? (
-            <EmptyState title="No tours available yet" message="Check back soon for new packages in this destination." />
+            <EmptyState
+              title="No tours available yet"
+              message="Check back soon for new packages in this destination."
+            />
           ) : (
             <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
               {tours.map((t) => (
