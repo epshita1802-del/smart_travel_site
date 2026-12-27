@@ -53,40 +53,35 @@ const DestinationDetails = () => {
     <div className="relative z-10 container-app py-8 space-y-6">
       <Link
         to="/destinations"
-        className="inline-flex items-center gap-2 text-sm font-semibold text-ink/75 hover:text-ink bg-white/95 backdrop-blur-md px-4 py-2 rounded-full shadow-sm border border-ink/10"
+        className="inline-flex items-center gap-2 text-sm font-semibold text-ink/80 hover:text-ink bg-white/95 backdrop-blur-md px-4 py-2 rounded-full shadow-sm border border-ink/10"
       >
         <FiArrowLeft size={15} /> Back to Destinations
       </Link>
 
-      {/* Main Content + Quick Facts Sidebar */}
       <div className="grid lg:grid-cols-3 gap-8 items-start">
-        {/* Left Column: Compact Framed Picture + Dedicated Full-Details Div Underneath */}
-        <div className="lg:col-span-2 space-y-6">
-          {/* 1. Compact Framed Picture (Inset from sides, not edge-to-edge) */}
-          <div className="card bg-white/95 backdrop-blur-md p-3 sm:p-4 shadow-xl border border-ink/10">
-            <div className="relative h-[220px] sm:h-[290px] w-full rounded-2xl overflow-hidden">
-              <img
-                src={heroImg}
-                alt={destination.name}
-                onError={(e) => {
-                  e.currentTarget.onerror = null;
-                  e.currentTarget.src = DEFAULT_TRAVEL_IMAGE;
-                }}
-                className="w-full h-full object-cover"
-              />
-              {offer && (
-                <span
-                  style={{ backgroundColor: "var(--theme-primary)" }}
-                  className="absolute top-3.5 right-3.5 inline-flex items-center gap-1.5 text-white text-xs font-bold px-3.5 py-1.5 rounded-full shadow-lg"
-                >
-                  <FiStar size={12} /> {offer.label} ({offer.code})
-                </span>
-              )}
-            </div>
+        {/* Single Unified Card: Picture + Title + Rating + Full Details Together */}
+        <div className="lg:col-span-2 card bg-white/95 backdrop-blur-md overflow-hidden shadow-xl border border-ink/10">
+          <div className="relative h-[220px] sm:h-[260px] w-full overflow-hidden">
+            <img
+              src={heroImg}
+              alt={destination.name}
+              onError={(e) => {
+                e.currentTarget.onerror = null;
+                e.currentTarget.src = DEFAULT_TRAVEL_IMAGE;
+              }}
+              className="w-full h-full object-cover"
+            />
+            {offer && (
+              <span
+                style={{ backgroundColor: "var(--theme-primary)" }}
+                className="absolute top-4 right-4 inline-flex items-center gap-1.5 text-white text-xs font-bold px-3.5 py-1.5 rounded-full shadow-lg"
+              >
+                <FiStar size={12} /> {offer.label} ({offer.code})
+              </span>
+            )}
           </div>
 
-          {/* 2. Dedicated Info Div Underneath the Picture for All Details */}
-          <div className="card bg-white/95 backdrop-blur-md p-6 sm:p-8 shadow-xl border border-ink/10 space-y-6">
+          <div className="p-6 sm:p-8 space-y-6">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-ink/10">
               <div>
                 <p className="flex items-center gap-1.5 text-ink/60 text-xs sm:text-sm font-semibold mb-1">
@@ -97,7 +92,7 @@ const DestinationDetails = () => {
                 </h1>
               </div>
 
-              <div className="inline-flex items-center bg-sand-50 border border-ink/10 px-4 py-2 rounded-full self-start sm:self-center">
+              <div className="inline-flex items-center bg-sand-50 border border-ink/10 px-4 py-2 rounded-full self-start sm:self-center shrink-0">
                 <RatingStars rating={destination.rating} reviews={destination.numReviews} />
               </div>
             </div>
@@ -146,7 +141,7 @@ const DestinationDetails = () => {
           </div>
         </div>
 
-        {/* Right Column: Sticky Quick Facts & Group Savings */}
+        {/* Right Column: Sticky Quick Facts */}
         <div>
           <div className="card bg-white/95 backdrop-blur-md p-6 sticky top-24 shadow-xl border border-ink/10">
             <h3 className="font-display font-semibold text-lg text-ink mb-4">Quick facts</h3>
