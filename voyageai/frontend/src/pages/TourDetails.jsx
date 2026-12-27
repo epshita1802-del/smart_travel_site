@@ -16,6 +16,25 @@ import * as reviewService from "../services/reviewService";
 import { getErrorMessage } from "../services/api";
 import toast from "react-hot-toast";
 
+const getUpcomingDates = (startDates = []) => {
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+
+  const future = (startDates || [])
+    .map((d) => new Date(d))
+    .filter((d) => !Number.isNaN(d.getTime()) && d >= today)
+    .sort((a, b) => a - b);
+
+  if (future.length > 0) return future.slice(0, 3);
+
+  // Fallback: next 3 upcoming departures (7, 14, and 21 days from today)
+  return [7, 14, 21].map((offset) => {
+    const next = new Date(today);
+    next.setDate(today.getDate() + offset);
+    return next;
+  });
+};
+
 const TourDetails = () => {
   const { slug } = useParams();
   const { isAuthenticated } = useAuth();
@@ -104,6 +123,8 @@ const TourDetails = () => {
         : Math.round(basePrice * (1 - offer.discountValue / 100))
       : basePrice;
 
+  const upcomingDates = getUpcomingDates(tour.startDates);
+
   const tabs = [
     { id: "overview", label: "Overview" },
     { id: "itinerary", label: "Itinerary" },
@@ -121,10 +142,9 @@ const TourDetails = () => {
       </Link>
 
       <div className="grid lg:grid-cols-3 gap-8 items-start">
-        {/* Unified Single Card: Compact Picture on Top + Title, Rating & Full Details Directly Attached Below */}
+        {/* Single Unified Card: Picture + Title + Rating + Details Together */}
         <div className="lg:col-span-2 card bg-white/95 backdrop-blur-md overflow-hidden shadow-xl border border-ink/10">
-          {/* Compact Top Image Banner */}
-          <div className="relative h-[220px] sm:h-[270px] w-full overflow-hidden">
+          <div className="relative h-[220px] sm:h-[260px] w-full overflow-hidden">
             <img
               src={heroImg}
               alt={tour.title}
@@ -144,7 +164,6 @@ const TourDetails = () => {
             )}
           </div>
 
-          {/* Attached Title, Location, Rating & Details Section */}
           <div className="p-6 sm:p-8">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-ink/10 mb-5">
               <div>
@@ -374,24 +393,22 @@ const TourDetails = () => {
               </div>
             )}
 
-            {tour.startDates?.length > 0 && (
-              <div className="mt-4 mb-5">
-                <p className="text-xs font-semibold text-ink/60 mb-2 flex items-center gap-1">
-                  <FiCalendar /> Upcoming dates
-                </p>
-                <div className="flex flex-wrap gap-2">
-                  {tour.startDates.slice(0, 3).map((d) => (
-                    <span key={d} className="badge bg-sand-100 text-ink/80">
-                      {new Date(d).toLocaleDateString("en-IN", {
-                        month: "short",
-                        day: "numeric",
-                        year: "numeric",
-                      })}
-                    </span>
-                  ))}
-                </div>
+            <div className="mt-4 mb-5">
+              <p className="text-xs font-semibold text-ink/60 mb-2 flex items-center gap-1">
+                <FiCalendar /> Upcoming dates
+              </p>
+              <div className="flex flex-wrap gap-2">
+                {upcomingDates.map((d) => (
+                  <span key={d.toISOString()} className="badge bg-sand-100 text-ink/80">
+                    {d.toLocaleDateString("en-IN", {
+                      month: "short",
+                      day: "numeric",
+                      year: "numeric",
+                    })}
+                  </span>
+                ))}
               </div>
-            )}
+            </div>
 
             <Link to={`/booking/${tour.slug}`} className="btn-primary w-full mt-2">
               Book This Tour
