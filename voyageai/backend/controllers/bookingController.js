@@ -1,7 +1,7 @@
+import mongoose from "mongoose";
 import asyncHandler from "../middleware/asyncHandler.js";
 import Booking from "../models/Booking.js";
 import Tour from "../models/Tour.js";
-import Offer from "../models/Offer.js";
 import { sendBookingConfirmationEmail } from "../utils/sendEmail.js";
 
 const THEME_PROMO_RATES = {
@@ -79,12 +79,15 @@ export const createBooking = asyncHandler(async (req, res) => {
 
   if (cleanCode) {
     const now = new Date();
-    const dbOffer = await Offer.findOne({
-      promoCode: cleanCode,
-      isActive: true,
-      startDate: { $lte: now },
-      expiryDate: { $gte: now },
-    });
+    const OfferModel = mongoose.models.Offer;
+    const dbOffer = OfferModel
+      ? await OfferModel.findOne({
+          promoCode: cleanCode,
+          isActive: true,
+          startDate: { $lte: now },
+          expiryDate: { $gte: now },
+        })
+      : null;
 
     if (dbOffer) {
       const destMatches =
