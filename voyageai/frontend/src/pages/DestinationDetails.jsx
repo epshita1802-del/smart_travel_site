@@ -77,7 +77,9 @@ const DestinationDetails = () => {
             )}
           </div>
           <h1 className="text-4xl sm:text-5xl font-display font-bold mb-3">{destination.name}</h1>
-          <RatingStars rating={destination.rating} reviews={destination.numReviews} />
+          <div className="inline-flex items-center bg-white/95 backdrop-blur-md px-3.5 py-1.5 rounded-full shadow-md">
+            <RatingStars rating={destination.rating} reviews={destination.numReviews} />
+          </div>
         </div>
       </div>
 
