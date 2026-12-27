@@ -164,7 +164,6 @@ const buildAnnualSchedule = (year = new Date().getFullYear(), seasonOverrides = 
 
   events.sort((a, b) => a.eventDate - b.eventDate);
 
-  // Intelligently split overlapping windows evenly so two nearby festivals never collide
   for (let i = 0; i < events.length - 1; i += 1) {
     const curr = events[i];
     const next = events[i + 1];
@@ -192,7 +191,7 @@ const buildAnnualSchedule = (year = new Date().getFullYear(), seasonOverrides = 
 
 const resolveScheduledTheme = ({
   now = new Date(),
-  mode = "manual",
+  mode = "auto",
   manualThemeId = "default",
   customSchedules = [],
   seasonOverrides = {},
@@ -841,26 +840,54 @@ export const SeasonalThemeProvider = ({ children }) => {
     try {
       const saved = JSON.parse(localStorage.getItem(SCHEDULER_KEY) || "null");
       return {
-        mode: saved?.mode || "manual",
+        mode: saved?.mode || "auto",
         manualThemeId: saved?.manualThemeId || "default",
         customSchedules: saved?.customSchedules || [],
         seasonOverrides: saved?.seasonOverrides || {},
       };
     } catch {
-      return { mode: "manual", manualThemeId: "default", customSchedules: [], seasonOverrides: {} };
+      return { mode: "auto", manualThemeId: "default", customSchedules: [], seasonOverrides: {} };
     }
   });
 
   const [previewThemeId, setPreviewThemeId] = useState(null);
   const [activeOffers, setActiveOffers] = useState([]);
 
+  // Sync global theme & scheduler settings from MongoDB on load
   useEffect(() => {
+    const syncFromServer = async () => {
+      try {
+        const { data } = await api.get("/offers/theme-settings");
+        if (data?.data) {
+          const serverState = {
+            mode: data.data.mode || "auto",
+            manualThemeId: data.data.manualThemeId || "default",
+            customSchedules: data.data.customSchedules || [],
+            seasonOverrides: data.data.seasonOverrides || {},
+          };
+          setSchedulerState(serverState);
+          localStorage.setItem(SCHEDULER_KEY, JSON.stringify(serverState));
+        }
+      } catch {
+        // Fallback smoothly to cached localStorage state if offline
+      }
+    };
+    syncFromServer();
+  }, []);
+
+  const persistSchedulerState = async (nextState) => {
+    setSchedulerState(nextState);
     try {
-      localStorage.setItem(SCHEDULER_KEY, JSON.stringify(schedulerState));
+      localStorage.setItem(SCHEDULER_KEY, JSON.stringify(nextState));
     } catch {
       // ignore
     }
-  }, [schedulerState]);
+    try {
+      await api.put("/offers/theme-settings", nextState);
+    } catch {
+      // Demo admin or non-admin preview stays local without crashing
+    }
+  };
 
   const scheduleInfo = useMemo(
     () =>
@@ -890,34 +917,34 @@ export const SeasonalThemeProvider = ({ children }) => {
 
   const setThemeId = (id) => {
     setPreviewThemeId(null);
-    setSchedulerState((prev) => ({ ...prev, mode: "manual", manualThemeId: id }));
+    persistSchedulerState({ ...schedulerState, mode: "manual", manualThemeId: id });
   };
 
   const setActivationMode = (mode) => {
     setPreviewThemeId(null);
-    setSchedulerState((prev) => ({ ...prev, mode }));
+    persistSchedulerState({ ...schedulerState, mode });
   };
 
   const addCustomSchedule = (entry) => {
-    setSchedulerState((prev) => ({
-      ...prev,
-      mode: "auto",
-      customSchedules: [{ id: Date.now(), enabled: true, ...entry }, ...prev.customSchedules],
-    }));
+    const nextCustom = [
+      { _id: String(Date.now()), enabled: true, ...entry },
+      ...(schedulerState.customSchedules || []),
+    ];
+    persistSchedulerState({ ...schedulerState, mode: "auto", customSchedules: nextCustom });
   };
 
   const deleteCustomSchedule = (id) => {
-    setSchedulerState((prev) => ({
-      ...prev,
-      customSchedules: prev.customSchedules.filter((s) => s.id !== id),
-    }));
+    const nextCustom = (schedulerState.customSchedules || []).filter(
+      (s) => (s._id || s.id) !== id
+    );
+    persistSchedulerState({ ...schedulerState, customSchedules: nextCustom });
   };
 
   const updateSeasonOverrides = (overrides) => {
-    setSchedulerState((prev) => ({
-      ...prev,
-      seasonOverrides: { ...prev.seasonOverrides, ...overrides },
-    }));
+    persistSchedulerState({
+      ...schedulerState,
+      seasonOverrides: { ...schedulerState.seasonOverrides, ...overrides },
+    });
   };
 
   const refreshOffers = useCallback(async () => {
