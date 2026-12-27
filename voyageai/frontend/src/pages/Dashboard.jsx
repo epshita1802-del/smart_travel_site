@@ -17,11 +17,11 @@ const Dashboard = () => {
   }
 
   return (
-    <div className="container-app py-10 relative z-10">
-      <div className="grid lg:grid-cols-[260px_1fr] gap-8">
+    <div className="container-app py-8 relative z-20">
+      <div className="grid grid-cols-1 md:grid-cols-[240px_1fr] gap-6 items-start">
         <aside
           style={{ backgroundColor: "#ffffff" }}
-          className="bg-white rounded-2xl shadow-xl border border-ink/10 p-5 h-fit lg:sticky lg:top-24 relative z-20"
+          className="bg-white rounded-2xl shadow-xl border border-ink/10 p-5 relative z-30"
         >
           <div className="flex items-center gap-3 pb-4 mb-4 border-b border-ink/10">
             <div
@@ -46,7 +46,7 @@ const Dashboard = () => {
                   `flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition-colors ${
                     isActive
                       ? "text-white shadow-sm"
-                      : "text-ink/75 hover:text-ink hover:bg-ink/5"
+                      : "text-ink/80 hover:text-ink hover:bg-ink/5"
                   }`
                 }
                 style={({ isActive }) =>
@@ -60,7 +60,7 @@ const Dashboard = () => {
           </nav>
         </aside>
 
-        <div className="min-w-0 relative z-10">
+        <div className="min-w-0 relative z-20">
           <Outlet />
         </div>
       </div>
