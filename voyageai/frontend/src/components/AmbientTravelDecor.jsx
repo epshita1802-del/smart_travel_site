@@ -10,9 +10,9 @@ const AmbientTravelDecor = () => {
   useEffect(() => {
     if (!currentTheme?.isFestive || themeId === "default") {
       setImgSrc("/bg1.png");
-      setFallbackStep(2);
+      setFallbackStep(3);
     } else {
-      setImgSrc(`/themes/${themeId}.png`);
+      setImgSrc(`/${themeId}.png`);
       setFallbackStep(0);
     }
   }, [themeId, currentTheme]);
@@ -22,8 +22,11 @@ const AmbientTravelDecor = () => {
       setImgSrc(`/${themeId}.jpg`);
       setFallbackStep(1);
     } else if (fallbackStep === 1) {
-      setImgSrc("/bg1.png");
+      setImgSrc(`/${themeId}.webp`);
       setFallbackStep(2);
+    } else if (fallbackStep === 2) {
+      setImgSrc("/bg1.png");
+      setFallbackStep(3);
     }
   };
 
@@ -39,17 +42,17 @@ const AmbientTravelDecor = () => {
         alt=""
         onError={handleImgError}
         className={`w-full h-full object-cover object-center transition-all duration-700 ${
-          isDefault ? "opacity-45" : "blur-[3px] scale-105 opacity-45"
+          isDefault ? "opacity-45" : "blur-[2px] scale-105 opacity-60"
         }`}
       />
 
-      {/* Balanced Readability Veil (Keeps User Dashboard & Cards Crisp) */}
+      {/* Light Readability Veil So Your Festive Illustration Stays Clearly Visible */}
       <div
         className="absolute inset-0"
         style={{
           background: isDefault
             ? "linear-gradient(180deg, rgba(253,251,246,0.45) 0%, rgba(253,251,246,0.25) 45%, rgba(253,251,246,0.65) 100%)"
-            : `linear-gradient(180deg, ${themeBg}D9 0%, ${themeBg}B8 50%, ${themeBg}E6 100%)`,
+            : `linear-gradient(180deg, ${themeBg}A6 0%, ${themeBg}80 50%, ${themeBg}B3 100%)`,
         }}
       />
 
