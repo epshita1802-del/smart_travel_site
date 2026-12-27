@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { useParams, Link } from "react-router-dom";
 import {
-  FiClock, FiUsers, FiTrendingUp, FiCheck, FiX, FiCalendar, FiHeart, FiStar,
+  FiClock, FiUsers, FiTrendingUp, FiCheck, FiX, FiCalendar, FiHeart, FiStar, FiArrowLeft, FiMapPin,
 } from "react-icons/fi";
 import RatingStars from "../components/RatingStars";
 import Loader from "../components/Loader";
@@ -112,191 +112,226 @@ const TourDetails = () => {
   ];
 
   return (
-    <div className="relative z-10">
-      <div className="relative h-[45vh] min-h-[380px]">
-        <img
-          src={heroImg}
-          alt={tour.title}
-          onError={(e) => {
-            e.currentTarget.onerror = null;
-            e.currentTarget.src = DEFAULT_TRAVEL_IMAGE;
-          }}
-          className="w-full h-full object-cover"
-        />
-        <div className="absolute inset-0 bg-gradient-to-t from-ink/85 via-ink/25 to-transparent" />
-        <div className="absolute bottom-0 left-0 right-0 container-app pb-8 text-white">
-          <div className="flex flex-wrap items-center gap-2 mb-2">
-            <p className="text-white/85 text-sm font-semibold">
-              {tour.destination?.name}, {tour.destination?.country}
-            </p>
-            {offer && (
-              <span
-                style={{ backgroundColor: "var(--theme-primary)" }}
-                className="inline-flex items-center gap-1 text-white text-xs font-bold px-3 py-0.5 rounded-full shadow-md"
-              >
-                <FiStar size={11} /> {offer.label} ({offer.code})
-              </span>
-            )}
-          </div>
-          <h1 className="text-3xl sm:text-5xl font-display font-bold mb-3 max-w-2xl">{tour.title}</h1>
-          <RatingStars rating={tour.rating} reviews={tour.numReviews} />
-        </div>
-      </div>
+    <div className="relative z-10 container-app py-8 space-y-6">
+      <Link
+        to="/packages"
+        className="inline-flex items-center gap-2 text-sm font-semibold text-ink/75 hover:text-ink bg-white/95 backdrop-blur-md px-4 py-2 rounded-full shadow-sm border border-ink/10"
+      >
+        <FiArrowLeft size={15} /> Back to Packages
+      </Link>
 
-      <div className="container-app py-12 grid lg:grid-cols-3 gap-8 items-start">
-        <div className="lg:col-span-2 card bg-white/95 backdrop-blur-md p-6 sm:p-8 shadow-xl border border-ink/10">
-          <div className="flex flex-wrap items-center gap-6 pb-6 border-b border-ink/10 mb-6">
-            <div className="flex items-center gap-2 text-sm font-medium text-ink">
-              <FiClock className="text-coral-500" /> {tour.duration} days
+      <div className="grid lg:grid-cols-3 gap-8 items-start">
+        {/* Left Column: Compact Framed Image + Dedicated White Details Box Underneath */}
+        <div className="lg:col-span-2 space-y-6">
+          {/* 1. Compact Framed Picture */}
+          <div className="card bg-white/95 backdrop-blur-md p-3 sm:p-4 shadow-xl border border-ink/10">
+            <div className="relative h-[220px] sm:h-[290px] w-full rounded-2xl overflow-hidden">
+              <img
+                src={heroImg}
+                alt={tour.title}
+                onError={(e) => {
+                  e.currentTarget.onerror = null;
+                  e.currentTarget.src = DEFAULT_TRAVEL_IMAGE;
+                }}
+                className="w-full h-full object-cover"
+              />
+              {offer && (
+                <span
+                  style={{ backgroundColor: "var(--theme-primary)" }}
+                  className="absolute top-3.5 right-3.5 inline-flex items-center gap-1.5 text-white text-xs font-bold px-3.5 py-1.5 rounded-full shadow-lg"
+                >
+                  <FiStar size={12} /> {offer.label} ({offer.code})
+                </span>
+              )}
             </div>
-            <div className="flex items-center gap-2 text-sm font-medium text-ink">
-              <FiUsers className="text-coral-500" /> Max {tour.maxGroupSize} people
-            </div>
-            <div className="flex items-center gap-2 text-sm font-medium text-ink capitalize">
-              <FiTrendingUp className="text-coral-500" /> {tour.difficulty}
-            </div>
-            <span className="badge bg-ocean-50 text-ocean-800 capitalize">{tour.category}</span>
           </div>
 
-          <div className="flex gap-2 mb-8 overflow-x-auto scrollbar-hide">
-            {tabs.map((t) => (
-              <button
-                key={t.id}
-                onClick={() => setActiveTab(t.id)}
-                className={`px-4 py-2 rounded-full text-sm font-semibold whitespace-nowrap transition-colors ${
-                  activeTab === t.id ? "bg-coral-500 text-white shadow-sm" : "bg-ink/5 text-ink/70 hover:bg-ink/10"
-                }`}
-              >
-                {t.label}
-              </button>
-            ))}
-          </div>
+          {/* 2. Dedicated Info Div Underneath the Picture */}
+          <div className="card bg-white/95 backdrop-blur-md p-6 sm:p-8 shadow-xl border border-ink/10">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-ink/10 mb-6">
+              <div>
+                <p className="flex items-center gap-1.5 text-ink/60 text-xs sm:text-sm font-semibold mb-1">
+                  <FiMapPin className="text-coral-500" /> {tour.destination?.name},{" "}
+                  {tour.destination?.country}
+                </p>
+                <h1 className="text-2xl sm:text-3xl font-display font-bold text-ink">
+                  {tour.title}
+                </h1>
+              </div>
 
-          {activeTab === "overview" && (
-            <div>
-              <h2 className="font-display font-semibold text-xl text-ink mb-3">About this tour</h2>
-              <p className="text-ink/75 leading-relaxed whitespace-pre-line">{tour.description}</p>
+              <div className="inline-flex items-center bg-sand-50 border border-ink/10 px-4 py-2 rounded-full self-start sm:self-center shrink-0">
+                <RatingStars rating={tour.rating} reviews={tour.numReviews} />
+              </div>
             </div>
-          )}
 
-          {activeTab === "itinerary" && (
-            <div className="space-y-6">
-              {tour.itinerary?.length === 0 && <p className="text-ink/55">Itinerary details coming soon.</p>}
-              {tour.itinerary?.map((day) => (
-                <div key={day.day} className="flex gap-4">
-                  <div className="w-10 h-10 rounded-full bg-coral-500 text-white flex items-center justify-center font-bold text-sm shrink-0">
-                    {day.day}
-                  </div>
-                  <div className="pb-6 border-b border-ink/10 flex-1">
-                    <h3 className="font-semibold text-ink mb-1">{day.title}</h3>
-                    <p className="text-sm text-ink/65">{day.description}</p>
-                  </div>
-                </div>
+            <div className="flex flex-wrap items-center gap-5 pb-6 border-b border-ink/10 mb-6">
+              <div className="flex items-center gap-2 text-sm font-medium text-ink">
+                <FiClock className="text-coral-500" /> {tour.duration} days
+              </div>
+              <div className="flex items-center gap-2 text-sm font-medium text-ink">
+                <FiUsers className="text-coral-500" /> Max {tour.maxGroupSize} people
+              </div>
+              <div className="flex items-center gap-2 text-sm font-medium text-ink capitalize">
+                <FiTrendingUp className="text-coral-500" /> {tour.difficulty}
+              </div>
+              <span className="badge bg-ocean-50 text-ocean-800 capitalize">{tour.category}</span>
+            </div>
+
+            <div className="flex gap-2 mb-8 overflow-x-auto scrollbar-hide">
+              {tabs.map((t) => (
+                <button
+                  key={t.id}
+                  onClick={() => setActiveTab(t.id)}
+                  className={`px-4 py-2 rounded-full text-sm font-semibold whitespace-nowrap transition-colors ${
+                    activeTab === t.id
+                      ? "bg-coral-500 text-white shadow-sm"
+                      : "bg-ink/5 text-ink/70 hover:bg-ink/10"
+                  }`}
+                >
+                  {t.label}
+                </button>
               ))}
             </div>
-          )}
 
-          {activeTab === "inclusions" && (
-            <div className="grid sm:grid-cols-2 gap-8">
+            {activeTab === "overview" && (
               <div>
-                <h3 className="font-semibold text-ink mb-3 flex items-center gap-2">
-                  <FiCheck className="text-ocean-600" /> Included
-                </h3>
-                <ul className="space-y-2.5">
-                  {tour.inclusions?.map((item) => (
-                    <li key={item} className="text-sm text-ink/75 flex items-start gap-2">
-                      <FiCheck className="text-ocean-600 mt-0.5 shrink-0" size={14} /> {item}
-                    </li>
-                  ))}
-                </ul>
+                <h2 className="font-display font-semibold text-xl text-ink mb-3">
+                  About this tour
+                </h2>
+                <p className="text-ink/75 leading-relaxed whitespace-pre-line">
+                  {tour.description}
+                </p>
               </div>
-              <div>
-                <h3 className="font-semibold text-ink mb-3 flex items-center gap-2">
-                  <FiX className="text-coral-500" /> Not included
-                </h3>
-                <ul className="space-y-2.5">
-                  {tour.exclusions?.map((item) => (
-                    <li key={item} className="text-sm text-ink/75 flex items-start gap-2">
-                      <FiX className="text-coral-500 mt-0.5 shrink-0" size={14} /> {item}
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            </div>
-          )}
+            )}
 
-          {activeTab === "reviews" && (
-            <div className="space-y-5">
-              {isAuthenticated ? (
-                <form onSubmit={handleReviewSubmit} className="p-5 rounded-2xl bg-sand-50 border border-ink/10">
-                  <h3 className="font-semibold text-ink mb-3">Leave a review</h3>
-                  <div className="flex items-center gap-1 mb-4">
-                    {[1, 2, 3, 4, 5].map((star) => (
-                      <button
-                        key={star}
-                        type="button"
-                        onClick={() => setReviewRating(star)}
-                        onMouseEnter={() => setHoverRating(star)}
-                        onMouseLeave={() => setHoverRating(0)}
-                      >
-                        <FiStar
-                          size={24}
-                          className={
-                            star <= (hoverRating || reviewRating)
-                              ? "fill-coral-500 text-coral-500"
-                              : "fill-ink/10 text-ink/20"
-                          }
-                        />
-                      </button>
-                    ))}
-                  </div>
-                  <textarea
-                    value={reviewComment}
-                    onChange={(e) => setReviewComment(e.target.value)}
-                    required
-                    rows={3}
-                    maxLength={500}
-                    placeholder="Share your experience on this tour..."
-                    className="input-field resize-none mb-4"
-                  />
-                  <button type="submit" disabled={submittingReview} className="btn-primary">
-                    {submittingReview ? "Submitting..." : "Submit Review"}
-                  </button>
-                  <p className="text-xs text-ink/50 mt-2">
-                    You can only review tours you&apos;ve booked and completed.
-                  </p>
-                </form>
-              ) : (
-                <div className="p-5 rounded-2xl bg-sand-50 border border-ink/10 text-sm text-ink/70">
-                  <Link to="/login" className="text-coral-600 font-semibold">
-                    Log in
-                  </Link>{" "}
-                  to leave a review.
-                </div>
-              )}
-
-              {reviews.length === 0 ? (
-                <EmptyState title="No reviews yet" message="Be the first to review this tour after booking." />
-              ) : (
-                reviews.map((r) => (
-                  <div key={r._id} className="p-5 rounded-2xl bg-sand-50 border border-ink/10">
-                    <div className="flex items-center justify-between mb-2">
-                      <div className="flex items-center gap-3">
-                        <div className="w-9 h-9 rounded-full bg-ocean-gradient text-white flex items-center justify-center text-xs font-bold">
-                          {r.user?.name?.charAt(0).toUpperCase()}
-                        </div>
-                        <p className="font-semibold text-sm text-ink">{r.user?.name}</p>
-                      </div>
-                      <RatingStars rating={r.rating} showValue={false} />
+            {activeTab === "itinerary" && (
+              <div className="space-y-6">
+                {tour.itinerary?.length === 0 && (
+                  <p className="text-ink/55">Itinerary details coming soon.</p>
+                )}
+                {tour.itinerary?.map((day) => (
+                  <div key={day.day} className="flex gap-4">
+                    <div className="w-10 h-10 rounded-full bg-coral-500 text-white flex items-center justify-center font-bold text-sm shrink-0">
+                      {day.day}
                     </div>
-                    <p className="text-sm text-ink/75">{r.comment}</p>
+                    <div className="pb-6 border-b border-ink/10 flex-1">
+                      <h3 className="font-semibold text-ink mb-1">{day.title}</h3>
+                      <p className="text-sm text-ink/65">{day.description}</p>
+                    </div>
                   </div>
-                ))
-              )}
-            </div>
-          )}
+                ))}
+              </div>
+            )}
+
+            {activeTab === "inclusions" && (
+              <div className="grid sm:grid-cols-2 gap-8">
+                <div>
+                  <h3 className="font-semibold text-ink mb-3 flex items-center gap-2">
+                    <FiCheck className="text-ocean-600" /> Included
+                  </h3>
+                  <ul className="space-y-2.5">
+                    {tour.inclusions?.map((item) => (
+                      <li key={item} className="text-sm text-ink/75 flex items-start gap-2">
+                        <FiCheck className="text-ocean-600 mt-0.5 shrink-0" size={14} /> {item}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+                <div>
+                  <h3 className="font-semibold text-ink mb-3 flex items-center gap-2">
+                    <FiX className="text-coral-500" /> Not included
+                  </h3>
+                  <ul className="space-y-2.5">
+                    {tour.exclusions?.map((item) => (
+                      <li key={item} className="text-sm text-ink/75 flex items-start gap-2">
+                        <FiX className="text-coral-500 mt-0.5 shrink-0" size={14} /> {item}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              </div>
+            )}
+
+            {activeTab === "reviews" && (
+              <div className="space-y-5">
+                {isAuthenticated ? (
+                  <form
+                    onSubmit={handleReviewSubmit}
+                    className="p-5 rounded-2xl bg-sand-50 border border-ink/10"
+                  >
+                    <h3 className="font-semibold text-ink mb-3">Leave a review</h3>
+                    <div className="flex items-center gap-1 mb-4">
+                      {[1, 2, 3, 4, 5].map((star) => (
+                        <button
+                          key={star}
+                          type="button"
+                          onClick={() => setReviewRating(star)}
+                          onMouseEnter={() => setHoverRating(star)}
+                          onMouseLeave={() => setHoverRating(0)}
+                        >
+                          <FiStar
+                            size={24}
+                            className={
+                              star <= (hoverRating || reviewRating)
+                                ? "fill-coral-500 text-coral-500"
+                                : "fill-ink/10 text-ink/20"
+                            }
+                          />
+                        </button>
+                      ))}
+                    </div>
+                    <textarea
+                      value={reviewComment}
+                      onChange={(e) => setReviewComment(e.target.value)}
+                      required
+                      rows={3}
+                      maxLength={500}
+                      placeholder="Share your experience on this tour..."
+                      className="input-field resize-none mb-4"
+                    />
+                    <button type="submit" disabled={submittingReview} className="btn-primary">
+                      {submittingReview ? "Submitting..." : "Submit Review"}
+                    </button>
+                    <p className="text-xs text-ink/50 mt-2">
+                      You can only review tours you&apos;ve booked and completed.
+                    </p>
+                  </form>
+                ) : (
+                  <div className="p-5 rounded-2xl bg-sand-50 border border-ink/10 text-sm text-ink/70">
+                    <Link to="/login" className="text-coral-600 font-semibold">
+                      Log in
+                    </Link>{" "}
+                    to leave a review.
+                  </div>
+                )}
+
+                {reviews.length === 0 ? (
+                  <EmptyState
+                    title="No reviews yet"
+                    message="Be the first to review this tour after booking."
+                  />
+                ) : (
+                  reviews.map((r) => (
+                    <div key={r._id} className="p-5 rounded-2xl bg-sand-50 border border-ink/10">
+                      <div className="flex items-center justify-between mb-2">
+                        <div className="flex items-center gap-3">
+                          <div className="w-9 h-9 rounded-full bg-ocean-gradient text-white flex items-center justify-center text-xs font-bold">
+                            {r.user?.name?.charAt(0).toUpperCase()}
+                          </div>
+                          <p className="font-semibold text-sm text-ink">{r.user?.name}</p>
+                        </div>
+                        <RatingStars rating={r.rating} showValue={false} />
+                      </div>
+                      <p className="text-sm text-ink/75">{r.comment}</p>
+                    </div>
+                  ))
+                )}
+              </div>
+            )}
+          </div>
         </div>
 
+        {/* Right Column: Sticky Booking Card */}
         <div>
           <div className="card bg-white/95 backdrop-blur-md p-6 sticky top-24 shadow-xl border border-ink/10">
             <div className="flex items-baseline justify-between mb-1">
@@ -321,15 +356,21 @@ const TourDetails = () => {
                 <div className="grid grid-cols-3 gap-1.5 text-center pt-1">
                   <div className="bg-white rounded-lg p-1.5 border border-ink/5">
                     <p className="text-[10px] text-ink/50">Solo</p>
-                    <p className="font-bold text-ink">{offer.categoryDiscounts?.solo || offer.discountValue}%</p>
+                    <p className="font-bold text-ink">
+                      {offer.categoryDiscounts?.solo || offer.discountValue}%
+                    </p>
                   </div>
                   <div className="bg-white rounded-lg p-1.5 border border-ink/5">
                     <p className="text-[10px] text-ink/50">Couple</p>
-                    <p className="font-bold text-ink">{offer.categoryDiscounts?.couple || offer.discountValue}%</p>
+                    <p className="font-bold text-ink">
+                      {offer.categoryDiscounts?.couple || offer.discountValue}%
+                    </p>
                   </div>
                   <div className="bg-white rounded-lg p-1.5 border border-ink/5">
                     <p className="text-[10px] text-ink/50">Family</p>
-                    <p className="font-bold text-ink">{offer.categoryDiscounts?.family || offer.discountValue}%</p>
+                    <p className="font-bold text-ink">
+                      {offer.categoryDiscounts?.family || offer.discountValue}%
+                    </p>
                   </div>
                 </div>
               </div>
