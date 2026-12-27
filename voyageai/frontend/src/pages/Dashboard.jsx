@@ -1,5 +1,5 @@
 import { NavLink, Outlet } from "react-router-dom";
-import { FiGrid, FiBookOpen, FiHeart, FiUser, FiShield } from "react-icons/fi";
+import { FiGrid, FiBookOpen, FiHeart, FiUser, FiSettings } from "react-icons/fi";
 import { useAuth } from "../context/AuthContext";
 
 const Dashboard = () => {
@@ -13,13 +13,16 @@ const Dashboard = () => {
   ];
 
   if (isAdmin) {
-    links.push({ to: "/dashboard/admin", label: "Admin Panel", icon: FiShield });
+    links.push({ to: "/dashboard/admin", label: "Admin Panel", icon: FiSettings });
   }
 
   return (
     <div className="container-app py-10 relative z-10">
       <div className="grid lg:grid-cols-[260px_1fr] gap-8">
-        <aside className="bg-white/95 backdrop-blur-md rounded-2xl shadow-card border border-ink/10 p-5 h-fit lg:sticky lg:top-24">
+        <aside
+          style={{ backgroundColor: "#ffffff" }}
+          className="bg-white rounded-2xl shadow-xl border border-ink/10 p-5 h-fit lg:sticky lg:top-24 relative z-20"
+        >
           <div className="flex items-center gap-3 pb-4 mb-4 border-b border-ink/10">
             <div
               style={{ backgroundColor: "var(--theme-secondary)" }}
@@ -57,7 +60,7 @@ const Dashboard = () => {
           </nav>
         </aside>
 
-        <div className="min-w-0">
+        <div className="min-w-0 relative z-10">
           <Outlet />
         </div>
       </div>
