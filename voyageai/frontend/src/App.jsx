@@ -2,7 +2,7 @@ import { Routes, Route } from "react-router-dom";
 import { Toaster } from "react-hot-toast";
 
 import { SeasonalThemeProvider } from "./context/SeasonalThemeContext";
-import FestiveOverlay from "./components/FestiveOverlay";
+import AmbientTravelDecor from "./components/AmbientTravelDecor";
 import Navbar from "./components/Navbar";
 import Footer from "./components/Footer";
 import ProtectedRoute from "./components/ProtectedRoute";
@@ -41,8 +41,8 @@ import ManageMessages from "./pages/dashboard/admin/ManageMessages";
 function App() {
   return (
     <SeasonalThemeProvider>
-      <div className="flex flex-col min-h-screen">
-        <FestiveOverlay />
+      <div className="flex flex-col min-h-screen relative">
+        <AmbientTravelDecor />
         <Toaster
           position="top-right"
           toastOptions={{
@@ -52,7 +52,7 @@ function App() {
         />
         <Navbar />
 
-        <main className="flex-1">
+        <main className="flex-1 relative z-10">
           <Routes>
             <Route path="/" element={<Home />} />
             <Route path="/destinations" element={<Destinations />} />
