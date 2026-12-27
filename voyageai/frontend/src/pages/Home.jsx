@@ -391,7 +391,7 @@ const Home = () => {
       >
         <motion.div
           animate={{ x: ["0%", "-50%"] }}
-          transition={{ duration: 28, repeat: Infinity, ease: "linear" }}
+          transition={{ duration: 65, repeat: Infinity, ease: "linear" }}
           className="flex items-center gap-8 whitespace-nowrap w-max"
         >
           {[...MARQUEE_ROUTES, ...MARQUEE_ROUTES].map((route, idx) => (
