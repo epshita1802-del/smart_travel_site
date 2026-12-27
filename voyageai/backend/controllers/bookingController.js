@@ -1,239 +1,244 @@
-import { useState } from "react";
-import { FiX, FiLock, FiCheck, FiCreditCard, FiSmartphone, FiGlobe, FiClock } from "react-icons/fi";
+import asyncHandler from "../middleware/asyncHandler.js";
+import Booking from "../models/Booking.js";
+import Tour from "../models/Tour.js";
+import Offer from "../models/Offer.js";
+import { sendBookingConfirmationEmail } from "../utils/sendEmail.js";
 
-const FakePaymentModal = ({ isOpen, onClose, amount, tourTitle, onSuccess }) => {
-  const [method, setMethod] = useState("upi");
-  const [upiId, setUpiId] = useState("traveler@okicici");
-  const [cardNumber, setCardNumber] = useState("4532 •••• •••• 8842");
-  const [cardExpiry, setCardExpiry] = useState("09/29");
-  const [cardCvv, setCardCvv] = useState("742");
-  const [bank, setBank] = useState("HDFC Bank");
-  const [step, setStep] = useState("select"); // "select" | "processing" | "done"
-  const [txnId, setTxnId] = useState("");
-
-  if (!isOpen) return null;
-
-  const handlePayNow = (e) => {
-    e.preventDefault();
-    setStep("processing");
-    const generatedTxn = `PAY${Date.now().toString().slice(-8)}`;
-    setTxnId(generatedTxn);
-
-    setTimeout(() => {
-      setStep("done");
-      setTimeout(() => {
-        const label =
-          method === "upi"
-            ? `UPI (${upiId}) • Txn ${generatedTxn}`
-            : method === "card"
-            ? `Card • Txn ${generatedTxn}`
-            : method === "netbanking"
-            ? `${bank} NetBanking • Txn ${generatedTxn}`
-            : "Pay on Arrival";
-
-        onSuccess({
-          paymentStatus: method === "pay_later" ? "pending" : "paid",
-          paymentMethod: label,
-          transactionId: generatedTxn,
-        });
-      }, 900);
-    }, 1500);
-  };
-
-  return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-ink/60 backdrop-blur-sm p-4">
-      <div className="bg-white rounded-3xl shadow-2xl border border-ink/10 w-full max-w-md overflow-hidden">
-        {/* Top Gateway Header */}
-        <div
-          style={{ background: "linear-gradient(135deg, #0d4041 0%, #0f7674 100%)" }}
-          className="p-5 text-white flex items-center justify-between"
-        >
-          <div>
-            <p className="text-[11px] uppercase tracking-wider text-white/75 font-bold flex items-center gap-1">
-              <FiLock size={11} /> VoyagePay Secure Checkout
-            </p>
-            <h3 className="font-display font-bold text-lg mt-0.5 truncate max-w-[270px]">
-              {tourTitle}
-            </h3>
-          </div>
-          {step === "select" && (
-            <button
-              type="button"
-              onClick={onClose}
-              className="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 flex items-center justify-center"
-            >
-              <FiX size={16} />
-            </button>
-          )}
-        </div>
-
-        {/* Amount Banner */}
-        <div className="bg-sand-50 px-5 py-3 border-b border-ink/10 flex items-center justify-between">
-          <span className="text-xs font-semibold text-ink/60">Total Payable Amount</span>
-          <span className="font-display font-bold text-xl text-ocean-700">
-            ₹{Number(amount || 0).toLocaleString("en-IN")}
-          </span>
-        </div>
-
-        {step === "processing" && (
-          <div className="p-10 text-center space-y-3">
-            <div className="w-12 h-12 rounded-full border-4 border-coral-500 border-t-transparent animate-spin mx-auto" />
-            <p className="font-display font-bold text-lg text-ink">
-              {method === "pay_later" ? "Reserving Your Seats..." : "Verifying Payment with Bank..."}
-            </p>
-            <p className="text-xs text-ink/55">Please do not close or refresh this window.</p>
-          </div>
-        )}
-
-        {step === "done" && (
-          <div className="p-10 text-center space-y-3">
-            <div className="w-14 h-14 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center mx-auto">
-              <FiCheck size={28} />
-            </div>
-            <p className="font-display font-bold text-xl text-ink">
-              {method === "pay_later" ? "Reservation Confirmed!" : "Payment Successful!"}
-            </p>
-            <p className="text-xs font-mono text-ink/60">Reference ID: {txnId}</p>
-          </div>
-        )}
-
-        {step === "select" && (
-          <form onSubmit={handlePayNow} className="p-5 space-y-4">
-            {/* Payment Method Tabs */}
-            <div className="grid grid-cols-4 gap-2">
-              {[
-                { id: "upi", label: "UPI", icon: FiSmartphone },
-                { id: "card", label: "Card", icon: FiCreditCard },
-                { id: "netbanking", label: "Bank", icon: FiGlobe },
-                { id: "pay_later", label: "Later", icon: FiClock },
-              ].map((m) => (
-                <button
-                  key={m.id}
-                  type="button"
-                  onClick={() => setMethod(m.id)}
-                  className={`p-2.5 rounded-xl border text-center transition-all flex flex-col items-center gap-1 ${
-                    method === m.id
-                      ? "border-coral-500 bg-coral-50 text-coral-700 font-bold"
-                      : "border-ink/10 text-ink/65 hover:border-ink/25"
-                  }`}
-                >
-                  <m.icon size={16} />
-                  <span className="text-[11px]">{m.label}</span>
-                </button>
-              ))}
-            </div>
-
-            {method === "upi" && (
-              <div className="p-4 rounded-2xl bg-sand-50 border border-ink/10 space-y-3">
-                <div className="flex items-center gap-3">
-                  {/* Clean Vector QR Preview */}
-                  <svg viewBox="0 0 80 80" className="w-16 h-16 bg-white p-1.5 rounded-xl border border-ink/10 shrink-0">
-                    <rect x="6" y="6" width="22" height="22" fill="none" stroke="#0f172a" strokeWidth="4" />
-                    <rect x="12" y="12" width="10" height="10" fill="#0f172a" />
-                    <rect x="52" y="6" width="22" height="22" fill="none" stroke="#0f172a" strokeWidth="4" />
-                    <rect x="58" y="12" width="10" height="10" fill="#0f172a" />
-                    <rect x="6" y="52" width="22" height="22" fill="none" stroke="#0f172a" strokeWidth="4" />
-                    <rect x="12" y="58" width="10" height="10" fill="#0f172a" />
-                    <rect x="36" y="12" width="8" height="8" fill="#0f172a" />
-                    <rect x="36" y="34" width="10" height="10" fill="#fa4a17" />
-                    <rect x="52" y="38" width="8" height="8" fill="#0f172a" />
-                    <rect x="38" y="54" width="14" height="8" fill="#0f172a" />
-                    <rect x="58" y="56" width="12" height="12" fill="#0f172a" />
-                  </svg>
-                  <div className="text-xs">
-                    <p className="font-bold text-ink">Instant UPI Payment</p>
-                    <p className="text-ink/55 mt-0.5">
-                      Scan QR or enter any UPI ID (GPay, PhonePe, Paytm, BHIM)
-                    </p>
-                  </div>
-                </div>
-                <div>
-                  <label className="label text-xs">Enter UPI ID</label>
-                  <input
-                    type="text"
-                    required
-                    value={upiId}
-                    onChange={(e) => setUpiId(e.target.value)}
-                    placeholder="yourname@okicici"
-                    className="input-field text-sm"
-                  />
-                </div>
-              </div>
-            )}
-
-            {method === "card" && (
-              <div className="p-4 rounded-2xl bg-sand-50 border border-ink/10 space-y-3">
-                <div>
-                  <label className="label text-xs">Card Number</label>
-                  <input
-                    type="text"
-                    required
-                    value={cardNumber}
-                    onChange={(e) => setCardNumber(e.target.value)}
-                    className="input-field text-sm font-mono"
-                  />
-                </div>
-                <div className="grid grid-cols-2 gap-3">
-                  <div>
-                    <label className="label text-xs">Expiry</label>
-                    <input
-                      type="text"
-                      required
-                      value={cardExpiry}
-                      onChange={(e) => setCardExpiry(e.target.value)}
-                      className="input-field text-sm font-mono"
-                    />
-                  </div>
-                  <div>
-                    <label className="label text-xs">CVV</label>
-                    <input
-                      type="password"
-                      required
-                      maxLength={4}
-                      value={cardCvv}
-                      onChange={(e) => setCardCvv(e.target.value)}
-                      className="input-field text-sm font-mono"
-                    />
-                  </div>
-                </div>
-              </div>
-            )}
-
-            {method === "netbanking" && (
-              <div className="p-4 rounded-2xl bg-sand-50 border border-ink/10 space-y-2">
-                <label className="label text-xs">Select Popular Indian Bank</label>
-                <select
-                  value={bank}
-                  onChange={(e) => setBank(e.target.value)}
-                  className="input-field text-sm"
-                >
-                  <option>HDFC Bank</option>
-                  <option>State Bank of India (SBI)</option>
-                  <option>ICICI Bank</option>
-                  <option>Axis Bank</option>
-                  <option>Kotak Mahindra Bank</option>
-                  <option>Punjab National Bank</option>
-                </select>
-              </div>
-            )}
-
-            {method === "pay_later" && (
-              <div className="p-4 rounded-2xl bg-amber-50/70 border border-amber-200 text-xs text-amber-900">
-                Reserve your tour seats now with <strong>₹0 upfront</strong>. Your booking will be marked{" "}
-                <strong>Pending Payment</strong> until settled before departure.
-              </div>
-            )}
-
-            <button type="submit" className="btn-primary w-full py-3">
-              {method === "pay_later"
-                ? "Reserve Now (Pay Later)"
-                : `Pay ₹${Number(amount || 0).toLocaleString("en-IN")} Securely`}
-            </button>
-          </form>
-        )}
-      </div>
-    </div>
-  );
+const THEME_PROMO_RATES = {
+  DIWALI25: 25,
+  HOLI20: 20,
+  RAKHI15: 15,
+  BHAIDOOJ15: 15,
+  LOHRI20: 20,
+  BAPPA18: 18,
+  NAVRATRI20: 20,
+  VIJAYA18: 18,
+  MOON22: 22,
+  KITE15: 15,
+  KRISHNA18: 18,
+  EID20: 20,
+  BAISAKHI20: 20,
+  ONAM22: 22,
+  PONGAL18: 18,
+  SUMMER20: 20,
+  WINTER22: 22,
+  SPRING15: 15,
+  MONSOON20: 20,
+  AUTUMN18: 18,
+  XMAS25: 25,
+  NEWYEAR25: 25,
+  LOVE20: 20,
+  SPOOKY18: 18,
+  MOM20: 20,
+  DAD18: 18,
+  KIDS20: 20,
+  EXPLORE25: 25,
 };
 
-export default FakePaymentModal;
+// @desc    Create a booking (with Solo/Couple/Family, Promo Code, Payment & Email)
+// @route   POST /api/bookings
+// @access  Private
+export const createBooking = asyncHandler(async (req, res) => {
+  const {
+    tourId,
+    travelDate,
+    numOfTravelers,
+    contactPhone,
+    specialRequests,
+    travelerCategory,
+    promoCode,
+    paymentStatus,
+    paymentMethod,
+  } = req.body;
+
+  const tour = await Tour.findById(tourId);
+  if (!tour) {
+    res.status(404);
+    throw new Error("Tour not found");
+  }
+
+  if (!travelDate || !numOfTravelers || !contactPhone) {
+    res.status(400);
+    throw new Error("Please provide travel date, number of travelers and contact phone");
+  }
+
+  const travelers = Number(numOfTravelers);
+  const category = ["solo", "couple", "family"].includes(travelerCategory)
+    ? travelerCategory
+    : travelers === 1
+    ? "solo"
+    : travelers === 2
+    ? "couple"
+    : "family";
+
+  const unitPrice = Number(tour.discountPrice > 0 ? tour.discountPrice : tour.price);
+  const subtotal = unitPrice * travelers;
+
+  let discountAmount = 0;
+  const cleanCode = (promoCode || "").trim().toUpperCase();
+
+  if (cleanCode) {
+    const now = new Date();
+    const dbOffer = await Offer.findOne({
+      promoCode: cleanCode,
+      isActive: true,
+      startDate: { $lte: now },
+      expiryDate: { $gte: now },
+    });
+
+    if (dbOffer) {
+      const destMatches =
+        dbOffer.applyToAllDestinations ||
+        dbOffer.destinations.some((dId) => dId.toString() === tour.destination?.toString());
+
+      if (destMatches) {
+        const catRate = Number(dbOffer.categoryDiscounts?.[category] || 0);
+        const rate = catRate > 0 ? catRate : Number(dbOffer.discountValue || 0);
+
+        if (dbOffer.discountType === "fixed") {
+          discountAmount = Math.min(subtotal, rate);
+        } else {
+          discountAmount = Math.round((subtotal * rate) / 100);
+        }
+      }
+    } else if (THEME_PROMO_RATES[cleanCode]) {
+      const baseRate = THEME_PROMO_RATES[cleanCode];
+      const bonus = category === "family" ? 5 : category === "couple" ? 3 : 0;
+      discountAmount = Math.round((subtotal * (baseRate + bonus)) / 100);
+    }
+  }
+
+  const totalPrice = Math.max(0, subtotal - discountAmount);
+  const finalPaymentStatus = paymentStatus === "paid" ? "paid" : "pending";
+
+  const notes = [
+    specialRequests?.trim(),
+    discountAmount > 0
+      ? `[Promo ${cleanCode} (${category.toUpperCase()}) applied: -₹${discountAmount.toLocaleString("en-IN")}]`
+      : "",
+    paymentMethod ? `[Paid via ${paymentMethod}]` : "",
+  ].filter(Boolean);
+
+  const booking = await Booking.create({
+    user: req.user._id,
+    tour: tourId,
+    travelDate,
+    numOfTravelers: travelers,
+    totalPrice,
+    contactPhone,
+    specialRequests: notes.join(" "),
+    paymentStatus: finalPaymentStatus,
+    status: finalPaymentStatus === "paid" ? "confirmed" : "pending",
+  });
+
+  const populated = await booking.populate("tour", "title coverImage price duration");
+
+  // Send confirmation email non-blockingly
+  sendBookingConfirmationEmail({
+    toEmail: req.user.email,
+    userName: req.user.name,
+    tourTitle: tour.title,
+    travelDate,
+    numOfTravelers: travelers,
+    totalPrice,
+    paymentStatus: finalPaymentStatus,
+    paymentMethod,
+    bookingId: booking._id,
+  }).catch((err) => console.error("Booking email error:", err.message));
+
+  res.status(201).json({ success: true, data: populated });
+});
+
+// @desc    Get logged-in user's bookings
+// @route   GET /api/bookings/my
+// @access  Private
+export const getMyBookings = asyncHandler(async (req, res) => {
+  const bookings = await Booking.find({ user: req.user._id })
+    .populate({
+      path: "tour",
+      select: "title coverImage price duration destination",
+      populate: { path: "destination", select: "name country" },
+    })
+    .sort("-createdAt");
+
+  res.json({ success: true, count: bookings.length, data: bookings });
+});
+
+// @desc    Cancel a booking
+// @route   PUT /api/bookings/:id/cancel
+// @access  Private
+export const cancelBooking = asyncHandler(async (req, res) => {
+  const booking = await Booking.findById(req.params.id);
+
+  if (!booking) {
+    res.status(404);
+    throw new Error("Booking not found");
+  }
+
+  if (booking.user.toString() !== req.user._id.toString() && req.user.role !== "admin") {
+    res.status(403);
+    throw new Error("Not authorized to cancel this booking");
+  }
+
+  if (booking.status === "cancelled") {
+    res.status(400);
+    throw new Error("Booking is already cancelled");
+  }
+
+  booking.status = "cancelled";
+  booking.cancelReason = req.body.reason || "Cancelled by user";
+  await booking.save();
+
+  res.json({ success: true, data: booking });
+});
+
+// @desc    Get all bookings
+// @route   GET /api/bookings
+// @access  Private/Admin
+export const getAllBookings = asyncHandler(async (req, res) => {
+  const { status } = req.query;
+  const query = {};
+  if (status) query.status = status;
+
+  const bookings = await Booking.find(query)
+    .populate("user", "name email")
+    .populate("tour", "title coverImage price")
+    .sort("-createdAt");
+
+  res.json({ success: true, count: bookings.length, data: bookings });
+});
+
+// @desc    Update booking status (admin) + send receipt email if marked paid
+// @route   PUT /api/bookings/:id/status
+// @access  Private/Admin
+export const updateBookingStatus = asyncHandler(async (req, res) => {
+  const booking = await Booking.findById(req.params.id)
+    .populate("user", "name email")
+    .populate("tour", "title");
+
+  if (!booking) {
+    res.status(404);
+    throw new Error("Booking not found");
+  }
+
+  const prevPayment = booking.paymentStatus;
+  booking.status = req.body.status || booking.status;
+  booking.paymentStatus = req.body.paymentStatus || booking.paymentStatus;
+  await booking.save();
+
+  if (prevPayment !== "paid" && booking.paymentStatus === "paid" && booking.user?.email) {
+    sendBookingConfirmationEmail({
+      toEmail: booking.user.email,
+      userName: booking.user.name,
+      tourTitle: booking.tour?.title || "VoyageAI Tour",
+      travelDate: booking.travelDate,
+      numOfTravelers: booking.numOfTravelers,
+      totalPrice: booking.totalPrice,
+      paymentStatus: "paid",
+      paymentMethod: "Verified by Admin",
+      bookingId: booking._id,
+    }).catch((err) => console.error("Admin payment email error:", err.message));
+  }
+
+  res.json({ success: true, data: booking });
+});
