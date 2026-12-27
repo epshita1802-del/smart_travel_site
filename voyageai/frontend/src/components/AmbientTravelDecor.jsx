@@ -19,7 +19,7 @@ const AmbientTravelDecor = () => {
 
   const handleImgError = () => {
     if (fallbackStep === 0) {
-      setImgSrc(`/themes/${themeId}.jpg`);
+      setImgSrc(`/${themeId}.jpg`);
       setFallbackStep(1);
     } else if (fallbackStep === 1) {
       setImgSrc("/bg1.png");
