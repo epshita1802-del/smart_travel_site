@@ -4,6 +4,7 @@ import { FiCalendar, FiUsers, FiPhone, FiMessageSquare, FiStar, FiCheck } from "
 import toast from "react-hot-toast";
 import Loader from "../components/Loader";
 import EmptyState from "../components/EmptyState";
+import FakePaymentModal from "../components/FakePaymentModal";
 import useDocumentTitle from "../hooks/useDocumentTitle";
 import { useAuth } from "../context/AuthContext";
 import { useSeasonalTheme } from "../context/SeasonalThemeContext";
@@ -22,6 +23,7 @@ const Booking = () => {
   const [tour, setTour] = useState(null);
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
+  const [paymentOpen, setPaymentOpen] = useState(false);
   const [error, setError] = useState("");
 
   const [travelerCategory, setTravelerCategory] = useState("solo");
@@ -50,7 +52,6 @@ const Booking = () => {
     load();
   }, [slug]);
 
-  // Auto-detect Solo (1), Couple (2), or Family (3+) when traveler count changes
   useEffect(() => {
     const count = Number(form.numOfTravelers || 1);
     if (count === 1) setTravelerCategory("solo");
@@ -58,7 +59,6 @@ const Booking = () => {
     else setTravelerCategory("family");
   }, [form.numOfTravelers]);
 
-  // Auto-apply destination's active festive/database offer on load
   useEffect(() => {
     if (!tour) return;
     const destId = tour.destination?._id || tour.destination;
@@ -77,7 +77,6 @@ const Booking = () => {
       return;
     }
 
-    // 1. Check active MongoDB offers first
     const now = new Date();
     const matchedDb = activeOffers.find(
       (o) =>
@@ -99,7 +98,6 @@ const Booking = () => {
       return;
     }
 
-    // 2. Check active theme promo code
     if (currentTheme?.isFestive && currentTheme.promoCode?.toUpperCase() === code) {
       setAppliedOffer({
         label: currentTheme.badgeLabel || "Festival Offer",
@@ -130,7 +128,6 @@ const Booking = () => {
   const travelers = Number(form.numOfTravelers || 1);
   const subtotal = unitPrice * travelers;
 
-  // Calculate category-specific discount (Solo / Couple / Family)
   let appliedRate = 0;
   let discountAmount = 0;
   if (appliedOffer) {
@@ -151,8 +148,13 @@ const Booking = () => {
     `${tour.title} ${tour.destination?.name || ""}`
   );
 
-  const handleSubmit = async (e) => {
+  const handleOpenPayment = (e) => {
     e.preventDefault();
+    setPaymentOpen(true);
+  };
+
+  const handlePaymentComplete = async ({ paymentStatus, paymentMethod }) => {
+    setPaymentOpen(false);
     setSubmitting(true);
     try {
       await bookingService.createBooking({
@@ -163,8 +165,14 @@ const Booking = () => {
         promoCode: appliedOffer?.code || "",
         discountAmount,
         totalPrice: finalTotal,
+        paymentStatus,
+        paymentMethod,
       });
-      toast.success("Booking confirmed! Check your dashboard for details.");
+      toast.success(
+        paymentStatus === "paid"
+          ? "Payment verified & booking confirmed!"
+          : "Booking reserved! Check your dashboard."
+      );
       navigate("/dashboard/bookings");
     } catch (err) {
       toast.error(getErrorMessage(err));
@@ -175,8 +183,16 @@ const Booking = () => {
 
   return (
     <div className="container-app py-12 grid lg:grid-cols-3 gap-8 items-start relative z-10">
+      <FakePaymentModal
+        isOpen={paymentOpen}
+        onClose={() => setPaymentOpen(false)}
+        amount={finalTotal}
+        tourTitle={tour.title}
+        onSuccess={handlePaymentComplete}
+      />
+
       <form
-        onSubmit={handleSubmit}
+        onSubmit={handleOpenPayment}
         className="lg:col-span-2 card bg-white/95 backdrop-blur-md p-6 sm:p-8 shadow-xl border border-ink/10"
       >
         <h1 className="text-2xl font-display font-bold text-ink mb-1">Complete your booking</h1>
@@ -308,8 +324,8 @@ const Booking = () => {
 
         <button type="submit" disabled={submitting} className="btn-primary w-full mt-8">
           {submitting
-            ? "Confirming booking..."
-            : `Confirm Booking • ₹${finalTotal.toLocaleString("en-IN")}`}
+            ? "Finalizing booking..."
+            : `Proceed to Pay • ₹${finalTotal.toLocaleString("en-IN")}`}
         </button>
       </form>
 
