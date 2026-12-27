@@ -42,7 +42,8 @@ const AmbientTravelDecor = () => {
         alt=""
         onError={handleImgError}
         className={`w-full h-full object-cover object-center transition-all duration-700 ${
-          isDefault ? "opacity-45" : "blur-[2px] scale-105 opacity-60"
+          isDefault ? "opacity-55" : "opacity-90"
+
         }`}
       />
 
