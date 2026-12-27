@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useParams, Link } from "react-router-dom";
-import { FiMapPin, FiCalendar, FiStar, FiUsers } from "react-icons/fi";
+import { FiMapPin, FiCalendar, FiStar, FiUsers, FiArrowLeft } from "react-icons/fi";
 import RatingStars from "../components/RatingStars";
 import TourCard from "../components/TourCard";
 import Loader from "../components/Loader";
@@ -50,40 +50,60 @@ const DestinationDetails = () => {
       : baseBudget;
 
   return (
-    <div className="relative z-10">
-      <div className="relative h-[50vh] min-h-[380px]">
-        <img
-          src={heroImg}
-          alt={destination.name}
-          onError={(e) => {
-            e.currentTarget.onerror = null;
-            e.currentTarget.src = DEFAULT_TRAVEL_IMAGE;
-          }}
-          className="w-full h-full object-cover"
-        />
-        <div className="absolute inset-0 bg-gradient-to-t from-ink/85 via-ink/30 to-transparent" />
-        <div className="absolute bottom-0 left-0 right-0 container-app pb-10 text-white">
-          <div className="flex flex-wrap items-center gap-2 mb-2">
-            <p className="flex items-center gap-1.5 text-white/85 text-sm font-semibold">
-              <FiMapPin /> {destination.country} · {destination.continent}
+    <div className="relative z-10 container-app py-8 space-y-6">
+      <Link
+        to="/destinations"
+        className="inline-flex items-center gap-2 text-sm font-semibold text-ink/75 hover:text-ink bg-white/90 backdrop-blur-md px-4 py-2 rounded-full shadow-sm border border-ink/10"
+      >
+        <FiArrowLeft size={15} /> Back to Destinations
+      </Link>
+
+      {/* Compact Framed Hero Picture + Dedicated Info Card Below */}
+      <div className="card bg-white/95 backdrop-blur-md overflow-hidden shadow-xl border border-ink/10">
+        <div className="relative h-[260px] sm:h-[330px] w-full overflow-hidden">
+          <img
+            src={heroImg}
+            alt={destination.name}
+            onError={(e) => {
+              e.currentTarget.onerror = null;
+              e.currentTarget.src = DEFAULT_TRAVEL_IMAGE;
+            }}
+            className="w-full h-full object-cover"
+          />
+          {offer && (
+            <span
+              style={{ backgroundColor: "var(--theme-primary)" }}
+              className="absolute top-4 right-4 inline-flex items-center gap-1.5 text-white text-xs font-bold px-3.5 py-1.5 rounded-full shadow-lg"
+            >
+              <FiStar size={12} /> {offer.label} ({offer.code})
+            </span>
+          )}
+        </div>
+
+        {/* Dedicated Title, Location, Rating & Quick Summary Strip Below Image */}
+        <div className="p-6 sm:p-8 flex flex-col md:flex-row md:items-center justify-between gap-4 border-t border-ink/10">
+          <div>
+            <p className="flex items-center gap-1.5 text-ink/60 text-xs sm:text-sm font-semibold mb-1">
+              <FiMapPin className="text-coral-500" /> {destination.country} · {destination.continent}
             </p>
-            {offer && (
-              <span
-                style={{ backgroundColor: "var(--theme-primary)" }}
-                className="inline-flex items-center gap-1 text-white text-xs font-bold px-3 py-0.5 rounded-full shadow-md"
-              >
-                <FiStar size={11} /> {offer.label} ({offer.code})
-              </span>
-            )}
+            <h1 className="text-3xl sm:text-4xl font-display font-bold text-ink">
+              {destination.name}
+            </h1>
           </div>
-          <h1 className="text-4xl sm:text-5xl font-display font-bold mb-3">{destination.name}</h1>
-          <div className="inline-flex items-center bg-white/95 backdrop-blur-md px-3.5 py-1.5 rounded-full shadow-md">
-            <RatingStars rating={destination.rating} reviews={destination.numReviews} />
+
+          <div className="flex flex-wrap items-center gap-3">
+            <div className="inline-flex items-center bg-sand-50 border border-ink/10 px-4 py-2 rounded-full">
+              <RatingStars rating={destination.rating} reviews={destination.numReviews} />
+            </div>
+            <span className="badge bg-ocean-50 text-ocean-800 border border-ocean-100 text-xs font-bold px-3.5 py-2">
+              {tours.length} {tours.length === 1 ? "Tour" : "Tours"} Available
+            </span>
           </div>
         </div>
       </div>
 
-      <div className="container-app py-12 grid lg:grid-cols-3 gap-8 items-start">
+      {/* Full Details & Quick Facts Grid */}
+      <div className="grid lg:grid-cols-3 gap-8 items-start">
         <div className="lg:col-span-2 card bg-white/95 backdrop-blur-md p-6 sm:p-8 shadow-xl border border-ink/10">
           <h2 className="text-2xl font-display font-bold text-ink mb-4">About {destination.name}</h2>
           <p className="text-ink/75 leading-relaxed whitespace-pre-line">{destination.description}</p>
@@ -182,7 +202,7 @@ const DestinationDetails = () => {
         </div>
       </div>
 
-      <div id="destination-tours" className="container-app pb-24 scroll-mt-24">
+      <div id="destination-tours" className="pb-16 scroll-mt-24">
         <div className="card bg-white/95 backdrop-blur-md p-6 sm:p-8 shadow-xl border border-ink/10">
           <h2 className="text-2xl font-display font-bold text-ink mb-6">
             Available Tours in {destination.name} ({tours.length})
