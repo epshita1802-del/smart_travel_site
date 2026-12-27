@@ -8,7 +8,8 @@ import HeroSearchBar from "../components/HeroSearchBar";
 import DestinationCard from "../components/DestinationCard";
 import TourCard from "../components/TourCard";
 import Loader from "../components/Loader";
-import AmbientTravelDecor from "../components/AmbientTravelDecor";
+import { FestiveSectionSticker } from "../components/FestiveDecor";
+import { useSeasonalTheme } from "../context/SeasonalThemeContext";
 import useDocumentTitle from "../hooks/useDocumentTitle";
 import * as destinationService from "../services/destinationService";
 import * as tourService from "../services/tourService";
@@ -172,6 +173,7 @@ const GlowFeatureCard = ({ feature, index }) => {
 
 const Home = () => {
   useDocumentTitle("Home");
+  const { currentTheme } = useSeasonalTheme();
   const [destinations, setDestinations] = useState([]);
   const [tours, setTours] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -218,8 +220,6 @@ const Home = () => {
 
   return (
     <div className="relative overflow-x-hidden">
-      <AmbientTravelDecor />
-
       {/* Compact Framed Hero Banner */}
       <section className="container-app pt-4 pb-6 relative z-10">
         <div className="relative overflow-hidden bg-ocean-gradient rounded-3xl min-h-[66vh] flex items-center shadow-xl border border-ink/10">
@@ -384,16 +384,34 @@ const Home = () => {
         </div>
       </section>
 
-      {/* Smooth Continuous Indian Circuits Ticker Strip */}
-      <div className="bg-ink text-white/85 py-3 overflow-hidden border-y border-white/10 relative z-10">
+      {/* Smooth Continuous Festival Wish & Indian Circuits Ticker Strip */}
+      <div
+        style={currentTheme.isFestive ? { backgroundColor: currentTheme.colors.secondary } : undefined}
+        className="bg-ink text-white/90 py-3 overflow-hidden border-y border-white/10 relative z-10"
+      >
         <motion.div
           animate={{ x: ["0%", "-50%"] }}
           transition={{ duration: 28, repeat: Infinity, ease: "linear" }}
           className="flex items-center gap-8 whitespace-nowrap w-max"
         >
           {[...MARQUEE_ROUTES, ...MARQUEE_ROUTES].map((route, idx) => (
-            <span key={idx} className="inline-flex items-center gap-2 text-xs font-semibold tracking-wide">
-              <span className="w-1.5 h-1.5 rounded-full bg-coral-400" />
+            <span key={idx} className="inline-flex items-center gap-3 text-xs font-semibold tracking-wide">
+              {currentTheme.isFestive && (
+                <>
+                  <span
+                    style={{ backgroundColor: currentTheme.colors.primary }}
+                    className="px-2.5 py-0.5 rounded-full text-white font-bold text-[11px]"
+                  >
+                    {currentTheme.name.split("—")[0].trim()} • {currentTheme.promoCode} ({currentTheme.discountPercent}% OFF)
+                  </span>
+                  <span className="text-amber-300 font-bold">{currentTheme.wish}</span>
+                  <span className="w-1.5 h-1.5 rounded-full bg-amber-300" />
+                </>
+              )}
+              <span
+                style={{ backgroundColor: currentTheme.colors.primary }}
+                className="w-1.5 h-1.5 rounded-full"
+              />
               {route}
             </span>
           ))}
@@ -406,6 +424,7 @@ const Home = () => {
           <span className="section-eyebrow justify-center">Why VoyageAI</span>
           <h2 className="text-3xl sm:text-4xl font-display font-bold mt-2 text-balance">
             Everything you need for your next Indian journey
+            <FestiveSectionSticker />
           </h2>
         </div>
 
@@ -421,7 +440,10 @@ const Home = () => {
         <div className="container-app flex items-end justify-between mb-8 flex-wrap gap-4">
           <div>
             <span className="section-eyebrow"><FiMapPin /> Trending now</span>
-            <h2 className="text-3xl sm:text-4xl font-display font-bold mt-2">Featured destinations</h2>
+            <h2 className="text-3xl sm:text-4xl font-display font-bold mt-2">
+              Featured destinations
+              <FestiveSectionSticker />
+            </h2>
           </div>
           <Link to="/destinations" className="btn-outline">
             View all <FiArrowRight />
@@ -454,7 +476,10 @@ const Home = () => {
         <div className="flex items-end justify-between mb-8 flex-wrap gap-4">
           <div>
             <span className="section-eyebrow">Best sellers • Auto-updating</span>
-            <h2 className="text-3xl sm:text-4xl font-display font-bold mt-2">Popular tour packages</h2>
+            <h2 className="text-3xl sm:text-4xl font-display font-bold mt-2">
+              Popular tour packages
+              <FestiveSectionSticker />
+            </h2>
           </div>
           <div className="flex items-center gap-3">
             {totalBatches > 1 && (
@@ -515,7 +540,7 @@ const Home = () => {
             className="absolute inset-0 w-full h-full object-cover object-center opacity-60 pointer-events-none select-none"
           />
 
-          {/* Soft Center Radial Vignette So Text & Pills Read Clearly While Edges Stay Vivid */}
+          {/* Soft Center Radial Vignette */}
           <div
             aria-hidden="true"
             className="absolute inset-0 pointer-events-none"
